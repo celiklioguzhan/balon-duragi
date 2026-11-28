@@ -484,6 +484,9 @@ body.doom { --board: #331a22; --board-2: #381d26; }
 .inner { inset: 6%; }
 .b { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.6) 0 6%, rgba(255,255,255,0) 7%), radial-gradient(circle at 38% 32%, var(--l) 0%, var(--m) 55%, var(--d) 100%); }
 .b::before { color: rgba(25, 15, 60, 0.42); font-size: calc(var(--cell) * 0.34); }
+#tutSkip { position: absolute; right: 4px; top: 4px; z-index: 9; font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 11px; box-shadow: 0 3px 0 var(--ink); }
+body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo, body.tutor #catbar, body.tutor #boss { visibility: hidden; }
+#school .n-plate { fill: #ffffff; stroke: #2a1a5e; stroke-width: 2.5; }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .cat-run.sleep .pix, #weather, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
@@ -575,7 +578,7 @@ body.doom { --board: #331a22; --board-2: #381d26; }
       <div id="msg" role="status"></div>
     </div>
   </div>
-  <div id="boardWrap"><div id="board"><div id="bgLayer"></div><canvas id="fx"></canvas><div id="finalSum" hidden></div></div><button id="skipBtn" hidden>Geç ⏭</button></div>
+  <div id="boardWrap"><div id="board"><div id="bgLayer"></div><canvas id="fx"></canvas><div id="finalSum" hidden></div></div><button id="tutSkip" hidden>Eğitimi geç</button><button id="skipBtn" hidden>Geç ⏭</button></div>
   <div id="catbar" hidden aria-label="Kediler"></div>
 </main>
 
@@ -1221,6 +1224,7 @@ function finale(g) {
 
 /** Uzun zincir ödülü: rastgele bir balon özel taşa dönüşür. */
 function comboGift(g, chain) {
+  if (g.level.noGift) return null;
   let kind = null;
   for (const k of Object.keys(COMBO_GIFT).map(Number).sort((a, b) => a - b)) if (chain >= k) kind = COMBO_GIFT[k];
   if (!kind) return null;
@@ -1572,7 +1576,7 @@ const COLOR_NAMES = ['Kırmızı', 'Sarı', 'Yeşil', 'Mavi', 'Mor', 'Pembe'];
 const COLOR_HEX = ['#f2606c', '#f5c851', '#4fca92', '#5ea2ef', '#a888ef', '#ef80be'];
 const KEY = 'balon-duragi-v4';
 const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 });
+const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0, tutor: false, tutorPaid: false });
 let save = { stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 };
 let game = null, levelIndex = 0, hardMode = false, cell = 48, busy = false;
 let testMode = false, shownScore = 0, litStars = 0, skipFinale = false, extraBuys = 0;
@@ -1606,7 +1610,7 @@ function learnKeyOf(t) {
 }
 /** Tahtada ilk kez görülen şeyleri sırayla kartla anlatır. */
 async function teachNew() {
-  if (!game || testMode || game.won || game.lost) return;
+  if (!game || testMode || tutor || game.won || game.lost) return;
   const todo = [];
   if (game.boss && !save.seen[game.boss.doom ? 'doom' : 'bossStop']) todo.push({ key: game.boss.doom ? 'doom' : 'bossStop', cells: [] });
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -1676,6 +1680,7 @@ function loadSave() {
       save.seen = raw.seen && typeof raw.seen === 'object' ? raw.seen : {};
       save.dev = !!raw.dev;
       save.spent = raw.spent | 0;
+      save.tutor = !!raw.tutor; save.tutorPaid = !!raw.tutorPaid;
       for (const k in save.cats) save.cats[k] = (raw.cats && raw.cats[k]) | 0;
     }
   } catch (e) { /* kayıt yoksa sıfırdan başla */ }
@@ -2165,7 +2170,7 @@ function renderMap() {
   {
     const p = nodesXY[0], x = p.x < 180 ? p.x + 110 : p.x - 110, y = p.y + 64;
     taken.push({ x, y }); taken.push({ x, y: y - 30 });
-    deco.push({ y, svg: '<g transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')"><ellipse cx="4" cy="2" rx="34" ry="8" fill="rgba(0,70,30,0.3)"/><rect x="-26" y="-34" width="52" height="34" fill="#ffe9c4" stroke="#2a1a5e" stroke-width="3"/><path d="M-34 -32 L0 -60 L34 -32Z" fill="#ff4f8b" stroke="#2a1a5e" stroke-width="3" stroke-linejoin="round"/><path d="M-9 0 v-18 a9 9 0 0 1 18 0 v18z" fill="#2a1a5e"/><rect x="12" y="-26" width="10" height="10" fill="#7fd6ff" stroke="#2a1a5e" stroke-width="2"/><path d="M-22 -44 v-12 h8 v6" fill="#c27a33" stroke="#2a1a5e" stroke-width="2"/></g>' });
+    deco.push({ y, svg: '<g id="school" role="button" tabindex="0" aria-label="Misket\'in Okulu: eğitim" transform="translate(' + x.toFixed(0) + ' ' + y.toFixed(0) + ')"><rect class="n-plate" x="-74" y="8" width="148" height="26" rx="13"/><text class="n-name" x="0" y="26" text-anchor="middle">🎓 Misket\'in Okulu</text><ellipse cx="4" cy="2" rx="34" ry="8" fill="rgba(0,70,30,0.3)"/><rect x="-26" y="-34" width="52" height="34" fill="#ffe9c4" stroke="#2a1a5e" stroke-width="3"/><path d="M-34 -32 L0 -60 L34 -32Z" fill="#ff4f8b" stroke="#2a1a5e" stroke-width="3" stroke-linejoin="round"/><path d="M-9 0 v-18 a9 9 0 0 1 18 0 v18z" fill="#2a1a5e"/><rect x="12" y="-26" width="10" height="10" fill="#7fd6ff" stroke="#2a1a5e" stroke-width="2"/><path d="M-22 -44 v-12 h8 v6" fill="#c27a33" stroke="#2a1a5e" stroke-width="2"/></g>' });
   }
   // ---- çalılar, mantarlar, kayalar, kütükler
   const kinds = ['bush', 'bush', 'mush', 'rock', 'stump', 'bush', 'mush', 'rock'];
@@ -2286,6 +2291,8 @@ function renderMap() {
     n.addEventListener('click', () => openLevel(i));
     n.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLevel(i); } });
   });
+  const school = svg.querySelector('#school');
+  if (school) { school.style.cursor = 'pointer'; school.addEventListener('click', startTutorial); school.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); startTutorial(); } }); }
   renderCounts();
 }
 function setMarker(p, flip) { if (marker) marker.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ',' + (p.y - 16).toFixed(1) + ')' + (flip ? ' scale(-1,1)' : '')); }
@@ -2321,6 +2328,7 @@ function travel(from, to) {
   });
 }
 function showMap(focus) {
+  if (tutor) endTutorialState();
   $('#end').classList.remove('on');
   $('#level').classList.remove('on');
   clearHint();
@@ -2344,6 +2352,7 @@ function goalText(level) {
   return level.goals.map(g => g.n + ' ' + goalName(g)).join(' · ');
 }
 function openLevel(i) {
+  if (i === 0 && !save.tutor && save.stars[0] === 0) { startTutorial(); return; }
   const level = LEVELS[i], hard = hardOf(level);
   $('#lvGlyph').textContent = level.glyph;
   $('#lvTitle').textContent = level.name;
@@ -2707,9 +2716,11 @@ function renderHud(lefts) {
   lastGoals = now;
 }
 
-async function startLevel(i, hard, testLv) {
-  levelIndex = i; hardMode = !!hard; testMode = !!testLv;
+async function startLevel(i, hard, testLv, setup) {
+  if (!setup && tutor) endTutorialState();
+  levelIndex = i; hardMode = !!hard; testMode = !!testLv && !setup;
   game = createGame(testLv || (hard ? hardOf(LEVELS[i]) : LEVELS[i]));
+  if (setup) setup(game);
   els.forEach(el => el.remove());
   els.clear();
   fx.items = [];
@@ -2730,7 +2741,7 @@ async function startLevel(i, hard, testLv) {
     $('#doomie').className = 'doomie' + (b.doom ? '' : ' royal trick-' + b.trick);
     $('#bossInfo').innerHTML = 'Zayıf <i style="background:' + COLOR_HEX[b.weak] + '"></i> · Dayanıklı <i style="background:' + COLOR_HEX[b.resist] + '"></i>' + (b.doom ? '' : ' · ' + BOSS_TRICKS[b.trick].name);
   }
-  $('#stName').textContent = testMode ? 'Editör denemesi' : LEVELS[i].glyph + ' ' + LEVELS[i].name;
+  $('#stName').textContent = tutor ? '🎓 Misket\'in Okulu' : testMode ? 'Editör denemesi' : LEVELS[i].glyph + ' ' + LEVELS[i].name;
   const bossStop = !hard && !testMode && !!LEVELS[i].bossStop;
   $('#stNo').textContent = testMode ? 'Editör denemesi' : hard ? 'Doomies modu' : bossStop ? 'Boss savaşı' : '';
   $('#stNo').hidden = !testMode && !hard && !bossStop;
@@ -2758,6 +2769,7 @@ async function startLevel(i, hard, testLv) {
   beep(300, 0.4, 'sine', 0.06, 2.2);
   await wait(longest + 240);
   els.forEach(resetMotion);
+  if (tutor) { busy = false; tutShow(); return; }
   await teachNew();
   busy = false;
   if (hard) say(game.boss.name + ': ' + COLOR_NAMES[game.boss.weak].toLowerCase() + ' balonlar 2 kat vurur');
@@ -2777,6 +2789,7 @@ function clearHint() {
 }
 function armHint() {
   clearHint();
+  if (tutor) { tutShow(); return; }
   hintTimer = setTimeout(() => {
     if (!game || busy || game.won || game.lost) return;
     const m = listMoves(game, true)[0];
@@ -2840,6 +2853,13 @@ function onUp() {
 }
 
 async function attempt(a, b) {
+  if (tutor && !tutAllows(a, b)) {
+    const el = elAt(a[0], a[1]);
+    if (el) flash(el, 'nope', 260);
+    beep(150, 0.1, 'square', 0.05);
+    tutShow();
+    return;
+  }
   const elA = elAt(a[0], a[1]), elB = b ? elAt(b[0], b[1]) : null;
   const res = move(game, a, b);
   if (!res) { armHint(); return; }
@@ -2909,10 +2929,10 @@ async function attempt(a, b) {
     if (combo >= 2) { $('#comboNow').textContent = 'x' + combo; flash($('#combo'), 'bump', 320); fxText(ROWS / 2 - 0.5, COLS / 2 - 0.5, 'x' + combo, '#ffcf3f', cell * (0.9 + Math.min(combo, 6) * 0.22), 0.9); }
     await playStep(step, combo);
   }
-  if (combo >= 2) {
+  if (combo >= 2 && !tutor) {
     // kombo: bu oyunun en iyisi ve durağın rekoru
     playBest = Math.max(playBest, combo);
-    const record = !testMode && combo > save.combo[levelIndex];
+    const record = !testMode && !tutor && combo > save.combo[levelIndex];
     if (record) { save.combo[levelIndex] = combo; storeSave(); }
     say(record ? 'Yeni rekor! ' + combo + ' kombo' : ['', '', 'Aferin!', 'Harikasın!', 'Süpersin!', 'Efsanesin!'][Math.min(combo, 5)] + ' ' + combo + ' kombo · rekor x' + save.combo[levelIndex], true);
     if (record) beep(1047, 0.3, 'triangle', 0.14, 1.5);
@@ -3001,6 +3021,7 @@ async function settle(res, combo) {
       renderScore(true);
     }
   }
+  if (tutor) { busy = false; tutAfter(); return; }
   if (!game.won && !game.lost) await teachNew();
   busy = false;
   if (game.won || game.lost) { finish(); return; }
@@ -3700,6 +3721,138 @@ async function goNext(i, animate) {
   openLevel(i + 1);
 }
 
+// ---- Misket'in Okulu: 0. durak, yönlendirmeli eğitim
+// Her adım hazır kurulu bir tahta (fixed: 'satır,sütun' -> renk ya da özel taş) ve tek bir hamle ister.
+// make: bu hamle bir özel taş doğurur; use: tahtadaki özel taşı kullan.
+const TUTOR = [
+  { key: 0, fixed: { '4,0': 0, '4,1': 0, '3,2': 0 }, move: [[3, 2], [4, 2]], say: 'Parlayan balonu aşağı kaydır: 3 kırmızı yan yana gelsin' },
+  { key: 1, fixed: { '4,0': 1, '4,1': 1, '4,3': 1, '3,2': 1 }, move: [[3, 2], [4, 2]], make: 'rocket', say: '4 sarıyı yan yana getir: roket doğar!' },
+  { use: 'rocket', say: 'Roketi yanındaki bir balonla kaydır: bütün sırayı temizler' },
+  { key: 3, fixed: { '4,0': 3, '4,1': 3, '3,2': 3, '5,2': 3, '6,2': 3 }, move: [[3, 2], [4, 2]], make: 'bomb', say: 'L şekli yap: 5 mavi köşeden birleşince bomba doğar' },
+  { use: 'bomb', say: 'Bombayı bir balonla kaydır: çevresini havaya uçurur' },
+  { key: 4, fixed: { '4,0': 4, '4,1': 4, '4,3': 4, '4,4': 4, '3,2': 4 }, move: [[3, 2], [4, 2]], make: 'rainbow', say: '5 moru düz sıra yap: gökkuşağı doğar' },
+  { use: 'rainbow', say: 'Gökkuşağını bir balonla kaydır: o renkteki bütün balonlar patlar' },
+  { fixed: { '4,2': 'rocketH', '4,3': 'rocketV' }, move: [[4, 2], [4, 3]], say: 'İki roketi birbirine kaydır: artı roket!' },
+  { fixed: { '4,2': 'bomb', '4,3': 'bomb' }, move: [[4, 2], [4, 3]], say: 'Ve en güzeli: iki bombayı birbirine kaydır!' },
+];
+const TUTOR_GIFT = 10;
+let tutor = null;
+const tutKind = (t, use) => !!t && (use === 'rocket' ? (t.kind === 'rocketH' || t.kind === 'rocketV') : t.kind === use);
+function tutBuild(st) {
+  // sabit hücreler, sonra eşleşme oluşturmayan rastgele dolgu (adımın rengi dolguda kullanılmaz)
+  for (let tries = 0; tries < 200; tries++) {
+    const grid = [];
+    for (let r = 0; r < ROWS; r++) {
+      grid.push([]);
+      for (let c = 0; c < COLS; c++) {
+        const f = st.fixed[r + ',' + c];
+        if (f === undefined) { grid[r].push(null); continue; }
+        grid[r].push(typeof f === 'number' ? { id: _id++, kind: 'b', color: f } : { id: _id++, kind: f, color: -1 });
+      }
+    }
+    const pal = [0, 1, 2, 3, 4].filter(k => k !== st.key);
+    const runAt = (r, c, k) => {
+      const at = (y, x) => inB(y, x) && isB(grid[y][x], k);
+      for (const [dy, dx] of [[0, 1], [1, 0]]) {
+        let n = 1;
+        for (let s = 1; at(r + dy * s, c + dx * s); s++) n++;
+        for (let s = 1; at(r - dy * s, c - dx * s); s++) n++;
+        if (n >= 3) return true;
+      }
+      return false;
+    };
+    let ok = true;
+    for (let r = 0; r < ROWS && ok; r++) for (let c = 0; c < COLS; c++) {
+      if (grid[r][c]) continue;
+      const cand = pal.filter(k => !runAt(r, c, k));
+      if (!cand.length) { ok = false; break; }
+      grid[r][c] = { id: _id++, kind: 'b', color: cand[rnd(cand.length)] };
+    }
+    if (ok && !findRuns(grid).length) return grid;
+  }
+  return null;
+}
+function tutSetup(g) { const st = TUTOR[tutor.step]; g.grid = tutBuild(st); g.moves = 999; }
+function tutLevel() { return { name: "Misket'in Okulu", glyph: '🎓', sign: '', planet: '', colors: 5, moves: 999, layout: null, noGift: true, goals: [{ type: 'color', color: 0, n: 9999 }] }; }
+function startTutorial() {
+  tutor = { step: 0 };
+  document.body.classList.add('tutor');
+  $('#level').classList.remove('on');
+  $('#tutSkip').hidden = false;
+  startLevel(0, false, tutLevel(), tutSetup);
+}
+function endTutorialState() {
+  tutor = null;
+  document.body.classList.remove('tutor');
+  $('#tutSkip').hidden = true;
+  board.querySelectorAll('.spot').forEach(el => el.remove());
+}
+function tutCells() {
+  const st = TUTOR[tutor.step];
+  if (st.move) return st.move;
+  const out = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (tutKind(game.grid[r][c], st.use)) out.push([r, c]);
+  return out;
+}
+function tutShow() {
+  if (!tutor) return;
+  board.querySelectorAll('.spot').forEach(el => el.remove());
+  for (const [r, c] of tutCells()) {
+    const sp = document.createElement('div');
+    sp.className = 'spot';
+    sp.style.transform = 'translate(' + c * cell + 'px,' + r * cell + 'px)';
+    board.appendChild(sp);
+  }
+  const st = TUTOR[tutor.step];
+  say((tutor.step + 1) + '/' + TUTOR.length + ' · ' + st.say, true, null, true);
+}
+function tutAllows(a, b) {
+  const st = TUTOR[tutor.step];
+  const same = (p, q) => p && q && p[0] === q[0] && p[1] === q[1];
+  if (st.move) return !!b && ((same(a, st.move[0]) && same(b, st.move[1])) || (same(a, st.move[1]) && same(b, st.move[0])));
+  return [a, b].some(p => p && tutKind(game.grid[p[0]][p[1]], st.use));
+}
+async function tutAfter() {
+  busy = true;                      // tahta değişirken dokunulmasın
+  board.querySelectorAll('.spot').forEach(el => el.remove());
+  const st = TUTOR[tutor.step];
+  if (st.make) {
+    let found = false;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (tutKind(game.grid[r][c], st.make)) found = true;
+    if (!found) { await tutLoad(tutor.step); return; }   // olmadıysa aynı adım yeniden
+  }
+  tutor.step++;
+  if (tutor.step >= TUTOR.length) { tutFinish(); return; }
+  if (TUTOR[tutor.step].fixed) { await wait(450); if (tutor) await tutLoad(tutor.step); } else { busy = false; tutShow(); }
+}
+async function tutLoad(step) {
+  if (!tutor) return;
+  busy = true;
+  tutor.step = step;
+  els.forEach(el => el.remove()); els.clear(); fx.items = [];
+  tutSetup(game);
+  layoutNow();
+  for (const el of els.values()) flash(el, 'born', 440);
+  await wait(300);
+  busy = false;
+  tutShow();
+}
+function tutFinish() {
+  $('#tutSkip').hidden = true;
+  const first = !save.tutorPaid;
+  save.tutor = true;
+  for (const k of ['rocket', 'bomb', 'rainbow']) save.seen[k] = true;
+  if (first) { save.tutorPaid = true; save.diamonds += TUTOR_GIFT; }
+  storeSave();
+  [523, 659, 784, 1047].forEach((f, n) => setTimeout(() => beep(f, 0.3, 'triangle', 0.14, 1), n * 140));
+  const card = document.createElement('div');
+  card.id = 'learn';
+  card.innerHTML = '<div class="lc"><div class="lc-ic" style="--cell:46px"><span class="inner sp rainbow"></span></div><div><b>Okulu bitirdin!</b><p>Artık bütün özel taşları biliyorsun.' + (first ? ' Hediye: ' + TUTOR_GIFT + ' elmas!' : '') + ' Sandık, buz, kor gibi şeyler ilk çıktıklarında ayrıca anlatılacak.</p></div></div><button class="btn primary">1. durağa git</button>';
+  $('#boardWrap').appendChild(card);
+  say('Aferin! Okul bitti, yola çıkalım', true, null, true);
+  card.querySelector('button').addEventListener('click', () => { card.remove(); busy = false; showMap(0); openLevel(0); });
+}
+
 // ---- geliştirici düğmeleri
 // Yönetici modu: açınca asıl kayıt saklanır, bütün duraklar/kediler açılır, 300 elmas gelir.
 // Kapatınca asıl kayıt geri yüklenir (yönetici modundaki ilerleme silinir).
@@ -3785,6 +3938,7 @@ function start(data) {
   $('#shop').addEventListener('click', ev => { if (ev.target.id === 'shop') $('#shop').classList.remove('on'); });
   // yönetici modu ve sıfırlama (şimdilik herkese açık geliştirici düğmeleri)
   initDevBar();
+  $('#tutSkip').addEventListener('click', () => { if (busy) return; save.tutor = true; storeSave(); showMap(0); openLevel(0); });
   $('#mapScroll').addEventListener('scroll', () => { if (!weatherRaf) weatherRaf = requestAnimationFrame(() => { weatherRaf = 0; updateWeather(); }); }, { passive: true });
   addEventListener('resize', updateWeather);
   board.addEventListener('pointerdown', onDown);
