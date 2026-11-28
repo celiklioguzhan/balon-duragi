@@ -458,6 +458,32 @@ body.doom #msg { color: var(--ink); }
 @keyframes tw { from { opacity: 0.25; } to { opacity: 1; } }
 #mapSvg.part-night .glow { opacity: 0.9; r: 22px; }
 #mapSvg.part-dusk .glow { opacity: 0.7; }
+/* öğretici kart */
+#learn { position: absolute; left: 6px; right: 6px; bottom: 8px; z-index: 20; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 12px; display: flex; flex-direction: column; gap: 10px; animation: born 0.35s cubic-bezier(0.2, 1.5, 0.4, 1); }
+#learn .lc { display: flex; gap: 12px; align-items: flex-start; }
+#learn .lc-ic { position: relative; flex: none; width: 46px; height: 46px; }
+#learn .lc-ic .inner { position: absolute; inset: 0; }
+#learn .lc-boss { position: absolute; inset: 4px; border-radius: 46% 46% 40% 40%; background: #ff5a2e; border: 3px solid var(--ink); }
+#learn b { font-family: var(--font-display); font-size: 20px; color: var(--ink); line-height: 1.1; }
+#learn p { margin: 3px 0 0; font-size: 15px; line-height: 1.3; color: var(--ink); }
+#learn .btn { align-self: stretch; padding: 8px; font-size: 17px; }
+.spot { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); z-index: 6; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #ff4f8b, 0 0 18px 8px rgba(255, 255, 255, 0.7); animation: spot 0.7s ease-in-out infinite alternate; }
+@keyframes spot { to { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ff4f8b, 0 0 8px 3px rgba(255, 255, 255, 0.4); } }
+#learn.top { top: 8px; bottom: auto; }
+/* göz dostu görünüm: daha yumuşak renkler, sakin tahta, balonlar arası nefes payı, belirgin şekiller */
+:root {
+  --board: #332d6e; --board-2: #36306f;
+  --c0: #f2606c; --c0d: #c63a4b; --c0l: #f8a3aa;
+  --c1: #f5c851; --c1d: #c99a1e; --c1l: #fae3a3;
+  --c2: #4fca92; --c2d: #2a9a6a; --c2l: #a6e6c8;
+  --c3: #5ea2ef; --c3d: #3474c4; --c3l: #b3d3f7;
+  --c4: #a888ef; --c4d: #7a59c9; --c4l: #d6c6f7;
+  --c5: #ef80be; --c5d: #c4518f; --c5l: #f8c3e0;
+}
+body.doom { --board: #331a22; --board-2: #381d26; }
+.inner { inset: 6%; }
+.b { background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.6) 0 6%, rgba(255,255,255,0) 7%), radial-gradient(circle at 38% 32%, var(--l) 0%, var(--m) 55%, var(--d) 100%); }
+.b::before { color: rgba(25, 15, 60, 0.42); font-size: calc(var(--cell) * 0.34); }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .cat-run.sleep .pix, #weather, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
@@ -1543,7 +1569,7 @@ function starsFor(g) {
 // ------------------------------------------------------------------ arayüz
 const $ = s => document.querySelector(s);
 const COLOR_NAMES = ['Kırmızı', 'Sarı', 'Yeşil', 'Mavi', 'Mor', 'Pembe'];
-const COLOR_HEX = ['#ff4d5e', '#ffc93c', '#37d48f', '#4aa8ff', '#b57bff', '#ff7ac8'];
+const COLOR_HEX = ['#f2606c', '#f5c851', '#4fca92', '#5ea2ef', '#a888ef', '#ef80be'];
 const KEY = 'balon-duragi-v4';
 const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 });
@@ -1557,6 +1583,69 @@ const TIPS = {
   lock: 'Zincirli balon kaymaz: eşleşmeye kat, zincir kırılsın',
   ice: 'Buz iki vuruşta kırılır: yanında iki kez eşleştir',
 };
+// Öğretici kartlar: tahtada bir şey ilk kez görününce oyun durur, kart ne işe yaradığını anlatır (her biri bir kez).
+const LEARN = {
+  rocket:  { title: 'Roket', icon: 'rocketH', text: '4 balonu yan yana getirince doğar. Kaydır ya da iki kez dokun: oklar yönünde bütün sırayı (↔) ya da sütunu (↕) temizler. İki roketi birbirine kaydırırsan artı roket olur!' },
+  bomb:    { title: 'Bomba', icon: 'bomb', text: 'L ya da T şeklinde 5 balon eşleşince doğar. Patlayınca çevresindeki her şeyi temizler, sandıklar dahil. İki bombayı birbirine kaydırırsan gökten dev kedi iner!' },
+  rainbow: { title: 'Gökkuşağı', icon: 'rainbow', text: '5 balonu düz sıra yapınca doğar. Bir balonla kaydır: o renkteki bütün balonlar patlar.' },
+  crate:   { title: 'Sandık', icon: 'crate', text: 'Engel. Yanında eşleşme yap ya da özel taşla vur, kırılır.' },
+  ice:     { title: 'Buz', icon: 'ice', text: 'İki vuruşta kırılır: ilk vuruşta çatlar. Yanında iki kez eşleşme yap.' },
+  lock:    { title: 'Zincirli balon', icon: 'lock', text: 'Kaydırılamaz. Bir eşleşmeye kat ya da patlamaya denk getir, zinciri kırılır.' },
+  kitten:  { title: 'Yavru kedi', icon: 'kitten', text: 'Altındaki balonları patlat, yavru en alt sıraya insin: kurtulur!' },
+  ember:   { title: 'Kor', icon: 'ember', text: 'Üstündeki sayı her hamlede 1 azalır. 0 olunca yanar ve 1 hamleni götürür! Yanında eşleşme yap ya da patlat: söner.' },
+  ash:     { title: 'Kül', icon: 'ash', text: "Doomie'nin attığı engel. Sandık gibi: yanında eşleşme yapınca kırılır." },
+  lava:    { title: 'Lav', icon: 'lava', text: 'Her 5 hamlede alttan bir sıra lava döner (en çok 3 sıra), tahta küçülür. Mavi balonlarla 4 ya da daha uzun eşleşme yap: lav bir sıra geri çekilir.' },
+  doom:    { title: 'Doomie', icon: null, text: 'Hedef onun canını bitirmek. Patlayan her balon vurur: zayıf olduğu renk 2 kat, dayanıklı olduğu renk yarım. Sağdaki sayı, saldırısına kaç hamle kaldığını gösterir.' },
+  bossStop:{ title: 'Boss savaşı', icon: null, text: 'Hedef boss\'un canını bitirmek. Zayıf olduğu renk 2 kat vurur. Sağdaki sayı saldırısına kalan hamle; saldırınca hilesini yapar. Canı yarıya inince öfkelenir, daha sık saldırır.' },
+};
+function learnKeyOf(t) {
+  if (!t) return null;
+  if (t.kind === 'rocketH' || t.kind === 'rocketV' || t.kind === 'rocketX') return 'rocket';
+  if (t.kind === 'b') return t.lock ? 'lock' : null;
+  return LEARN[t.kind] ? t.kind : null;
+}
+/** Tahtada ilk kez görülen şeyleri sırayla kartla anlatır. */
+async function teachNew() {
+  if (!game || testMode || game.won || game.lost) return;
+  const todo = [];
+  if (game.boss && !save.seen[game.boss.doom ? 'doom' : 'bossStop']) todo.push({ key: game.boss.doom ? 'doom' : 'bossStop', cells: [] });
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const k = learnKeyOf(game.grid[r][c]);
+    if (!k || save.seen[k]) continue;
+    let item = todo.find(x => x.key === k);
+    if (!item) { item = { key: k, cells: [] }; todo.push(item); }
+    item.cells.push([r, c]);
+  }
+  for (const it of todo) {
+    save.seen[it.key] = true; storeSave();
+    await learnCard(it.key, it.cells);
+  }
+}
+function learnCard(key, cells) {
+  return new Promise(res => {
+    const L = LEARN[key];
+    const spots = [];
+    for (const [r, c] of cells.slice(0, 6)) {
+      const sp = document.createElement('div');
+      sp.className = 'spot';
+      sp.style.transform = 'translate(' + c * cell + 'px,' + r * cell + 'px)';
+      board.appendChild(sp); spots.push(sp);
+    }
+    const icon = !L.icon ? '<span class="lc-boss" style="background:' + (game.boss ? (game.boss.doom ? ELEMENTS[game.boss.element].body : game.boss.body) : '#ff5a2e') + '"></span>'
+      : L.icon === 'lock' ? '<span class="inner b c4"></span><span class="lockmini"></span>'
+      : L.icon === 'kitten' ? '<span class="inner kitten" style="background-image:' + catBg('yavru', false) + '"></span>'
+      : L.icon === 'ember' ? '<span class="inner ember" data-fuse="3"></span>'
+      : '<span class="' + tileClass({ kind: L.icon, color: -1 }) + '"></span>';
+    const card = document.createElement('div');
+    card.id = 'learn';
+    card.innerHTML = '<div class="lc"><div class="lc-ic" style="--cell:46px">' + icon + '</div><div><b>' + L.title + '</b><p>' + L.text + '</p></div></div><button class="btn primary">Anladım</button>';
+    const low = cells.length && cells.reduce((a, q) => a + q[0], 0) / cells.length > (ROWS - 1) / 2;
+    card.classList.toggle('top', low);
+    $('#boardWrap').appendChild(card);
+    beep(880, 0.12, 'triangle', 0.08, 1.3);
+    card.querySelector('button').addEventListener('click', () => { card.remove(); spots.forEach(s => s.remove()); res(); });
+  });
+}
 /** Bölümde ilk kez görülen engel ya da hedef varsa Misket anlatır. */
 function newTip() {
   if (!game || testMode) return false;
@@ -2669,6 +2758,7 @@ async function startLevel(i, hard, testLv) {
   beep(300, 0.4, 'sine', 0.06, 2.2);
   await wait(longest + 240);
   els.forEach(resetMotion);
+  await teachNew();
   busy = false;
   if (hard) say(game.boss.name + ': ' + COLOR_NAMES[game.boss.weak].toLowerCase() + ' balonlar 2 kat vurur');
   else if (game.boss) say(game.boss.title + ' ' + game.boss.name + ' ' + BOSS_TRICKS[game.boss.trick].info + '! ' + COLOR_NAMES[game.boss.weak] + ' balonlar 2 kat vurur', true, null, true);
@@ -2911,6 +3001,7 @@ async function settle(res, combo) {
       renderScore(true);
     }
   }
+  if (!game.won && !game.lost) await teachNew();
   busy = false;
   if (game.won || game.lost) { finish(); return; }
   armHint();
