@@ -331,7 +331,10 @@ function openShop() {
   }
   $('#shop').classList.add('on');
 }
+/** Elmas notu her zaman saydam başlığın hemen altında durur. */
+function placeCoach() { const head = document.querySelector('#map .map-head'), co = $('#coach'); if (head && co) co.style.top = (head.offsetHeight + 10) + 'px'; }
 function renderCounts() {
+  requestAnimationFrame(placeCoach);
   $('#totalStars').textContent = '★ ' + starWallet();
   $('#totalGold').textContent = save.gold.filter(Boolean).length + ' / ' + LEVELS.length;
   $('#diaBtn').hidden = false;
@@ -2393,7 +2396,7 @@ function start(data) {
   initDevBar();
   $('#tutSkip').addEventListener('click', () => { if (busy) return; save.tutor = true; storeSave(); showMap(0); openLevel(0); });
   $('#mapScroll').addEventListener('scroll', () => { if (!weatherRaf) weatherRaf = requestAnimationFrame(() => { weatherRaf = 0; updateWeather(); }); }, { passive: true });
-  addEventListener('resize', updateWeather);
+  addEventListener('resize', () => { updateWeather(); placeCoach(); });
   board.addEventListener('pointerdown', onDown);
   board.addEventListener('pointermove', onMove);
   board.addEventListener('pointerup', onUp);
