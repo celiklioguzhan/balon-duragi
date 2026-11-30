@@ -143,6 +143,7 @@ Tek dosyalık oynanabilir prototip. `index.html` dosyasına çift tıklayınca t
 ## Elmas ve kediler
 - Her kazanılan bölüm elmas verir. İlk 10 durakta az: ilk kazanışta 2 + yıldız sayısı (3-5), tekrar oynayışta 1. 11. duraktan itibaren: ilk kazanışta 8 + yıldız başına 2, tekrarda 2. Doomies modunda 1,5 kat. Değerler `diamondsFor` fonksiyonunda.
 - İlk elmastan sonra haritada elmas düğmesi parlar ve bir not ne işe yaradığını söyler; dokununca Kedi Dükkânı açılır. Bölüm içinde biten bir kedinin düğmesine basınca da dükkân açılır.
+- Konuşan kedi ve puan barı tahtanın hemen üstünde durur.
 - Kediler bölüm içinde tahtanın altındaki çubuktan seçilir. Hamle harcamaz. Vurdukları balon iri piksellere dağılır.
 
 | Kedi | Unvan | Eğitim durağı | Fiyat | Yetenek |
@@ -151,7 +152,9 @@ Tek dosyalık oynanabilir prototip. `index.html` dosyasına çift tıklayınca t
 | Tarçın | Yumak Ustası | 4. durak | 160 | Dört çapraza yumak yuvarlar; sandıklar dahil her şeyi patlatır. |
 | Duman | Mırıl Büyücüsü | 6. durak | 220 | Çevredeki balonları dokunduğun balonun rengine çevirir; bomba doğar. |
 | Kuzgun | Gece Avcısı | 8. durak | 200 | 8 pençe atar: önce engellere, engel kalmazsa balonlara. |
-| Paşa | Uykucu Bilge | 11. durak | 280 | Tahtanın ortasında uyur; gece çöker, rüyasında zaman geri akar, 3 hamle verir. |
+| Mışıl | Uykucu Bilge | 11. durak | 280 | Tahtanın ortasında uyur; gece çöker, rüyasında zaman geri akar, 3 hamle verir. |
+| Tosun | Tombik Komando | 14. durak | 260 | Kırmızı bandanalı, kamuflaj tüylü tombik kedi; iki taramalıyla rastgele 14 mermi atar, her mermi bir balonu ya da engeli patlatır. |
+| Paşa | Bıyıklı Paşa | 17. durak | 300 | Beyaz, bıyıklı, sert bakışlı kedi; tahtanın en kalabalık (engel öncelikli) üç yerine bakar, her biri 3x3 patlar. |
 
 Kedi evindeki rehber kedinin adı Misket.
 

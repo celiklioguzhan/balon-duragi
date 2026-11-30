@@ -247,9 +247,15 @@ const CATS = {
   golge:  { name: 'Kuzgun', title: 'Gece Avcısı', price: 200, target: false, demoAt: 7,
     info: 'Avlanır: 8 pençe atar. Önce engellere (sandık, kül, kor), engel kalmazsa balonlara.',
     how: '', after: '8 pençe: önce engeller, sonra balonlar!' },
-  tembel: { name: 'Paşa', title: 'Uykucu Bilge', price: 280, target: false, demoAt: 10,
+  tembel: { name: 'Mışıl', title: 'Uykucu Bilge', price: 280, target: false, demoAt: 10,
     info: 'Tahtanın ortasında uyur; rüyasında zaman geri akar, 3 hamle kazanırsın.',
-    how: '', after: 'Paşa uyudu, sen 3 hamle kazandın. Sıkışınca çağır!' },
+    how: '', after: 'Mışıl uyudu, sen 3 hamle kazandın. Sıkışınca çağır!' },
+  komando: { name: 'Tosun', title: 'Tombik Komando', price: 260, target: false, demoAt: 13,
+    info: 'İki taramalıyla rastgele ateş eder: 14 mermi, her biri bir balonu ya da engeli patlatır.',
+    how: '', after: '14 mermi! Tombik ama keskin nişancı.' },
+  pasa: { name: 'Paşa', title: 'Bıyıklı Paşa', price: 300, target: false, demoAt: 16,
+    info: 'Sert bir bakış atar: tahtanın en kalabalık üç yerine bakar, her biri 3x3 patlar.',
+    how: '', after: 'Bir bakışla üç yer havaya uçtu!' },
 };
 // Puan: balon başına 30, zincirin her adımında katlanır; engeller, özel taşlar ve yavrular ek puan verir.
 const SCORE = { balloon: 30, block: 60, rescue: 1000, special: { rocketH: 200, rocketV: 200, rocketX: 450, band3H: 600, band3V: 600, bombRain: 1000, giant: 900, charge: 150, bomb: 300, rainbow: 500 }, finaleSpecial: 400, finaleMove: 250 };
@@ -722,6 +728,29 @@ function useCat(g, kind, r, c) {
   } else if (kind === 'tembel') {
     g.moves += 3;
     steps = [];
+  } else if (kind === 'komando') {
+    const pool = [];
+    for (let y = 0; y < ROWS - g.lava; y++) for (let x = 0; x < COLS; x++) { const u = g.grid[y][x]; if (isB(u) || breakable(u)) pool.push([y, x]); }
+    while (targets.length < 14 && pool.length) targets.push(pool.splice(rnd(pool.length), 1)[0]);
+    steps = resolve(g, [], [], targets);
+  } else if (kind === 'pasa') {
+    // en kalabalık üç 3x3 alan: engel 3 puan, balon 1 puan; merkezler birbirinden uzak
+    const worth = (y, x) => { const u = inB(y, x) ? g.grid[y][x] : null; return breakable(u) ? 3 : isB(u) ? 1 : 0; };
+    const cand = [];
+    for (let y = 1; y < ROWS - 1 - g.lava; y++) for (let x = 1; x < COLS - 1; x++) {
+      let v = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) v += worth(y + dy, x + dx);
+      cand.push({ y, x, v: v + Math.random() * 0.5 });
+    }
+    cand.sort((p, q) => q.v - p.v);
+    const centers = [];
+    for (const p of cand) { if (centers.length < 3 && centers.every(([cy, cx]) => Math.max(Math.abs(cy - p.y), Math.abs(cx - p.x)) >= 3)) centers.push([p.y, p.x]); }
+    for (const [cy, cx] of centers) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const y = cy + dy, x = cx + dx, u = inB(y, x) ? g.grid[y][x] : null;
+      if (u && u.kind !== 'lava' && u.kind !== 'kitten' && !isVoid(u)) targets.push([y, x]);
+    }
+    splash = centers;
+    steps = resolve(g, [], [], targets);
   } else if (kind === 'zipzip') {
     const same = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (isB(g.grid[y][x], t.color) && !(y === r && x === c)) same.push([y, x]);

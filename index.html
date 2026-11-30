@@ -128,7 +128,8 @@ button:focus-visible, .node:focus-visible { outline: 3px solid var(--accent); ou
 .goal.bump { animation: bump 0.28s; }
 @keyframes bump { 40% { transform: scale(1.18); } }
 
-#boardWrap { flex: 1; min-height: 0; display: grid; place-items: center; }
+#boardWrap { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+#boardWrap > #strip, #boardWrap > .scorebar { align-self: stretch; flex: none; }
 #board { position: relative; background: repeating-conic-gradient(var(--board-2) 0 25%, var(--board) 0 50%) 0 0 / calc(var(--cell) * 2) calc(var(--cell) * 2); border-radius: 18px; outline: 4px solid var(--ink); box-shadow: 0 8px 0 var(--ink); overflow: hidden; touch-action: none; }
 #board.shake { animation: shake 0.32s; }
 @keyframes shake { 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); } 60% { transform: translate(-3px, -2px); } 80% { transform: translate(3px, 2px); } }
@@ -514,12 +515,12 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
   #game.screen { max-width: min(760px, 100vw); }
 }
 @media (min-width: 600px) and (min-height: 860px) {
-  #game > .top, #game > .hudrow, #game > .scorebar, #game > #strip, #game > #catbar { zoom: 1.45; }
+  #game > .top, #game > .hudrow, #boardWrap > .scorebar, #boardWrap > #strip, #game > #catbar { zoom: 1.45; }
   .map-head, #devBar, #wheelFab { zoom: 1.3; }
   #map.screen { max-width: min(760px, 100vw); }
 }
 @media (min-width: 900px) and (max-height: 859px) {
-  #game > .top, #game > .hudrow, #game > .scorebar, #game > #strip, #game > #catbar { zoom: 1.15; }
+  #game > .top, #game > .hudrow, #boardWrap > .scorebar, #boardWrap > #strip, #game > #catbar { zoom: 1.15; }
 }
 @media (max-height: 640px) {
   #game { gap: 4px; padding-top: 4px; padding-bottom: 4px; }
@@ -616,6 +617,13 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 .b.c3 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g3%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23b6dcff%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%233f9cff%22/%3E%3Cstop offset=%221%22 stop-color=%22%231a5fd0%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M50 5 C50 5 85 41 85 60 C85 76 70 87 50 87 C30 87 15 76 15 60 C15 41 50 5 50 5Z%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 5 C50 5 85 41 85 60 C85 76 70 87 50 87 C30 87 15 76 15 60 C15 41 50 5 50 5Z%22 fill=%22url(%23g3)%22 stroke=%22url(%23g3)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 90 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 92 L55 92 L50 86Z%22 fill=%22%231a5fd0%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
 .b.c4 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g4%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23e0c8ff%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23a36bff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236b33d1%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points=%2228,10 72,10 92,34 50,86 8,34%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%2228,10 72,10 92,34 50,86 8,34%22 fill=%22url(%23g4)%22 stroke=%22url(%23g4)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M8 34 H92 M28 10 L38 34 L50 86 M72 10 L62 34 L50 86 M38 34 L50 10 L62 34%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%220.35%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 89 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 91 L55 91 L50 85Z%22 fill=%22%236b33d1%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
 .b.c5 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g5%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc9e8%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23ff6fbf%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cf3a8e%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2250.0%22 cy=%2224.0%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2270.9%22 cy=%2239.2%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2262.9%22 cy=%2263.8%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2237.1%22 cy=%2263.8%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2229.1%22 cy=%2239.2%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2246%22 r=%2222%22 fill=%22%232a1a5e%22/%3E%3Ccircle cx=%2250.0%22 cy=%2224.0%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2270.9%22 cy=%2239.2%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2262.9%22 cy=%2263.8%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2237.1%22 cy=%2263.8%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2229.1%22 cy=%2239.2%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2250%22 cy=%2246%22 r=%2222%22 fill=%22url(%23g5)%22/%3E%3Cpath d=%22M50 89 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 91 L55 91 L50 85Z%22 fill=%22%23cf3a8e%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+
+/* yeni kediler */
+.taps { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); z-index: 8; pointer-events: none; }
+.cat-run.glare .pix { animation: glare 0.5s ease-in-out infinite alternate; }
+@keyframes glare { to { transform: scale(1.25); filter: drop-shadow(0 0 8px #ff3b3b); } }
+.cat-run.recoil .pix { animation: recoil 0.08s linear infinite alternate; }
+@keyframes recoil { to { transform: translate(1px, 2px) rotate(-2deg); } }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
@@ -697,6 +705,7 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
       <div class="boss-timer"><b id="bossTimer">3</b><span>saldırı</span></div>
     </div>
   </div>
+  <div id="boardWrap">
   <div id="strip">
     <div class="house" aria-hidden="true"><i class="roof"></i><div class="door"><span class="pix" id="houseCat"></span></div></div>
     <div class="talk">
@@ -708,7 +717,7 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
     <b id="scoreNum" aria-label="Puan">0</b>
     <div class="sbar" role="img" aria-label="Yıldız barı"><div id="sFill"></div><i class="sstar">★</i><i class="sstar">★</i><i class="sstar">★</i></div>
   </div>
-  <div id="boardWrap"><div id="board"><div id="bgLayer"></div><canvas id="fx"></canvas><div id="finalSum" hidden></div></div></div>
+<div id="board"><div id="bgLayer"></div><canvas id="fx"></canvas><div id="finalSum" hidden></div></div></div>
   <div id="catbar" hidden aria-label="Kediler"></div>
 </main>
 
@@ -1013,9 +1022,15 @@ const CATS = {
   golge:  { name: 'Kuzgun', title: 'Gece Avcısı', price: 200, target: false, demoAt: 7,
     info: 'Avlanır: 8 pençe atar. Önce engellere (sandık, kül, kor), engel kalmazsa balonlara.',
     how: '', after: '8 pençe: önce engeller, sonra balonlar!' },
-  tembel: { name: 'Paşa', title: 'Uykucu Bilge', price: 280, target: false, demoAt: 10,
+  tembel: { name: 'Mışıl', title: 'Uykucu Bilge', price: 280, target: false, demoAt: 10,
     info: 'Tahtanın ortasında uyur; rüyasında zaman geri akar, 3 hamle kazanırsın.',
-    how: '', after: 'Paşa uyudu, sen 3 hamle kazandın. Sıkışınca çağır!' },
+    how: '', after: 'Mışıl uyudu, sen 3 hamle kazandın. Sıkışınca çağır!' },
+  komando: { name: 'Tosun', title: 'Tombik Komando', price: 260, target: false, demoAt: 13,
+    info: 'İki taramalıyla rastgele ateş eder: 14 mermi, her biri bir balonu ya da engeli patlatır.',
+    how: '', after: '14 mermi! Tombik ama keskin nişancı.' },
+  pasa: { name: 'Paşa', title: 'Bıyıklı Paşa', price: 300, target: false, demoAt: 16,
+    info: 'Sert bir bakış atar: tahtanın en kalabalık üç yerine bakar, her biri 3x3 patlar.',
+    how: '', after: 'Bir bakışla üç yer havaya uçtu!' },
 };
 // Puan: balon başına 30, zincirin her adımında katlanır; engeller, özel taşlar ve yavrular ek puan verir.
 const SCORE = { balloon: 30, block: 60, rescue: 1000, special: { rocketH: 200, rocketV: 200, rocketX: 450, band3H: 600, band3V: 600, bombRain: 1000, giant: 900, charge: 150, bomb: 300, rainbow: 500 }, finaleSpecial: 400, finaleMove: 250 };
@@ -1488,6 +1503,29 @@ function useCat(g, kind, r, c) {
   } else if (kind === 'tembel') {
     g.moves += 3;
     steps = [];
+  } else if (kind === 'komando') {
+    const pool = [];
+    for (let y = 0; y < ROWS - g.lava; y++) for (let x = 0; x < COLS; x++) { const u = g.grid[y][x]; if (isB(u) || breakable(u)) pool.push([y, x]); }
+    while (targets.length < 14 && pool.length) targets.push(pool.splice(rnd(pool.length), 1)[0]);
+    steps = resolve(g, [], [], targets);
+  } else if (kind === 'pasa') {
+    // en kalabalık üç 3x3 alan: engel 3 puan, balon 1 puan; merkezler birbirinden uzak
+    const worth = (y, x) => { const u = inB(y, x) ? g.grid[y][x] : null; return breakable(u) ? 3 : isB(u) ? 1 : 0; };
+    const cand = [];
+    for (let y = 1; y < ROWS - 1 - g.lava; y++) for (let x = 1; x < COLS - 1; x++) {
+      let v = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) v += worth(y + dy, x + dx);
+      cand.push({ y, x, v: v + Math.random() * 0.5 });
+    }
+    cand.sort((p, q) => q.v - p.v);
+    const centers = [];
+    for (const p of cand) { if (centers.length < 3 && centers.every(([cy, cx]) => Math.max(Math.abs(cy - p.y), Math.abs(cx - p.x)) >= 3)) centers.push([p.y, p.x]); }
+    for (const [cy, cx] of centers) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const y = cy + dy, x = cx + dx, u = inB(y, x) ? g.grid[y][x] : null;
+      if (u && u.kind !== 'lava' && u.kind !== 'kitten' && !isVoid(u)) targets.push([y, x]);
+    }
+    splash = centers;
+    steps = resolve(g, [], [], targets);
   } else if (kind === 'zipzip') {
     const same = [];
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (isB(g.grid[y][x], t.color) && !(y === r && x === c)) same.push([y, x]);
@@ -1762,8 +1800,8 @@ const COLOR_NAMES = ['Kırmızı', 'Sarı', 'Yeşil', 'Mavi', 'Mor', 'Pembe'];
 const COLOR_HEX = ['#f2606c', '#f5c851', '#4fca92', '#5ea2ef', '#a888ef', '#ef80be'];
 const KEY = 'balon-duragi-v4';
 const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0, tutor: false, tutorPaid: false });
-let save = { stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 };
+const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0, komando: 0, pasa: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0, tutor: false, tutorPaid: false });
+let save = { stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0, komando: 0, pasa: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 };
 let game = null, levelIndex = 0, hardMode = false, cell = 48, busy = false;
 let testMode = false, shownScore = 0, litStars = 0, skipFinale = false, extraBuys = 0;
 const EXTRA_MOVES = 5, EXTRA_COST = [3, 5, 8];   // kaybedince yıldızla ek hamle; sonra parayla da alınabilecek
@@ -1945,6 +1983,19 @@ const CAT_LOOKS = {
   mirmir: { name: 'Mırmır', eye: '#ffd23f', chest: '#c9cfe6', fur: (x, y) => ((x + y) % 5 === 0 ? '#8d95b8' : '#6b7396') },
   golge:  { name: 'Gölge',  eye: '#7dff9a', chest: '#4a4160', fur: (x, y) => ((x * 3 + y) % 7 === 0 ? '#4a4160' : '#2d2740') },
   tembel: { name: 'Tembel', eye: '#4aa8ff', chest: '#fffaf0', fur: (x, y) => (y <= 3 || x >= 13 || y >= 14 ? '#9a6b4a' : '#f3dfb8') },
+  komando: { name: 'Komando', eye: '#2a1a5e', chest: '#f3e6c4', fur: (x, y) => ((x * 7 + y * 3) % 9 < 2 ? '#5d6b34' : (x + y * 2) % 7 === 0 ? '#8a7a45' : '#9fae5c'),
+    extra: px => {
+      for (let x = 1; x <= 12; x++) px(x, 4, '#e2323f');      // kırmızı alın bandı
+      px(13, 4, '#e2323f'); px(14, 5, '#e2323f'); px(14, 3, '#b3202c');
+      for (const [x, y] of [[0, 11], [1, 11], [2, 11], [3, 11], [0, 12], [2, 12]]) px(x, y, '#3b3f4a');   // sol taramalı
+      for (const [x, y] of [[11, 12], [12, 12], [13, 12], [14, 12], [15, 12], [13, 13]]) px(x, y, '#3b3f4a'); // sağ taramalı
+      px(0, 10, '#ffd23f'); px(15, 11, '#ffd23f');
+    } },
+  pasa:   { name: 'Paşa', eye: '#ffb000', chest: '#ffffff', fur: (x, y) => ((x >= 11 && y >= 10) ? '#e9edf5' : '#ffffff'),
+    extra: px => {
+      for (const [x, y] of [[2, 4], [3, 5], [4, 5], [11, 4], [10, 5], [9, 5]]) px(x, y, '#2a1a5e');    // çatık kaşlar
+      for (const [x, y] of [[4, 8], [3, 8], [2, 9], [1, 8], [9, 8], [10, 8], [11, 9], [12, 8]]) px(x, y, '#4a4a5e'); // bıyık
+    } },
   yavru:  { name: 'Yavru', eye: '#4aa8ff', chest: '#ffffff', fur: (x, y) => ((x >= 8 && y <= 5) || (x >= 12 && y >= 9) ? '#c9cfe6' : '#ffffff') },
 };
 const CAT_IMG = {};
@@ -1965,6 +2016,7 @@ function buildCats() {
             ctx.fillRect(x, y, 1, 1);
           }
         }
+        if (look.extra) look.extra((x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); });
         return cv.toDataURL();
       } catch (e) { return ''; }
     });
@@ -2829,7 +2881,9 @@ function drawBoardBg() {
 }
 function measure() {
   const box = $('#boardWrap').getBoundingClientRect();
-  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, box.height / ROWS, 110)));
+  const sb = $('#scorebar'), st = $('#strip');
+  const used = st.getBoundingClientRect().height + (sb.hidden ? 0 : sb.getBoundingClientRect().height) + 6 * 2 + 4;
+  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, (box.height - used) / ROWS, 110)));
   board.style.width = cell * COLS + 'px';
   board.style.height = cell * ROWS + 'px';
   board.style.setProperty('--cell', cell + 'px');
@@ -3408,8 +3462,49 @@ async function runCat(kind, r, c) {
     shade.classList.add('out');
     setTimeout(() => shade.remove(), 300);
     await wait(200);
+  } else if (kind === 'komando') {
+    // Tosun alttan zıplar, iki taramalıyla tahtayı tarar
+    jump(ROWS - 1.2, c, 320); await wait(340);
+    face(true);
+    cat.classList.add('recoil');
+    say('Tosun: Ateş serbest!', true);
+    let side = 0;
+    for (const [y, x] of res.targets) {
+      side = 1 - side;
+      const from = [ROWS - 1.4, c + (side ? 0.45 : -0.45)];
+      fxZap(from, [y, x], '#ffd23f');
+      fxStars(from[0], from[1], '#fff3a6', 3);
+      beep(side ? 1400 : 1200, 0.05, 'square', 0.06, 0.4);
+      await wait(70);
+      hit(y, x);
+      fxRing(y, x, '#ffd23f', cell * 0.6, 0.25, 3);
+      await wait(45);
+    }
+    cat.classList.remove('recoil');
+    buzz(40);
+    await wait(300);
+  } else if (kind === 'pasa') {
+    // Paşa ortaya gelir, bıyığını burar, sert bakar: baktığı üç yer patlar
+    moveTo(ROWS / 2 - 0.5, 3, 700); await wait(720);
+    cat.classList.add('glare');
+    fxText(ROWS / 2 - 1.4, 3, 'Hmm…', '#ffffff', cell * 0.5, 0.9);
+    beep(110, 0.5, 'sawtooth', 0.08, 0.7);
+    await wait(550);
+    for (const [cy, cx] of res.splash || []) {
+      const eye = [ROWS / 2 - 0.85, 3];
+      fxZap([eye[0], eye[1] - 0.15], [cy, cx], '#ff3b3b');
+      fxZap([eye[0], eye[1] + 0.15], [cy, cx], '#ff7a7a');
+      await wait(180);
+      fxRing(cy, cx, '#ff3b3b', cell * 2.2, 0.55, 9); fxDebris(cy, cx);
+      for (const [y, x] of res.targets) if (Math.abs(y - cy) <= 1 && Math.abs(x - cx) <= 1) hit(y, x);
+      beep(80, 0.35, 'sawtooth', 0.16, 0.4); buzz(60);
+      if (!reduced) flash(board, 'shake', 340);
+      await wait(320);
+    }
+    cat.classList.remove('glare');
+    await wait(200);
   } else if (kind === 'tembel') {
-    // Paşa ağır ağır yürür, yastığına kıvrılır; gece çöker, rüyasında kum saati geri döner,
+    // Mışıl ağır ağır yürür, yastığına kıvrılır; gece çöker, rüyasında kum saati geri döner,
     // her horlamada bir ay ışığı hamle sayacına uçar
     moveTo(r, c, 900); await wait(950);
     fxText(r - 0.7, c + 0.1, 'Haaav~', '#fff3c4', cell * 0.42, 1.1);
@@ -3464,7 +3559,7 @@ async function runCat(kind, r, c) {
   let n = 0;
   for (const step of res.steps) await playStep(step, ++n);
   if (isDemo) say(CATS[kind].after + ' +1 hediye!');
-  else if (kind === 'tembel') say('Paşa zamanı geri sardı: +3 hamle', true);
+  else if (kind === 'tembel') say('Mışıl zamanı geri sardı: +3 hamle', true);
   await settle(res, isDemo ? 0 : n);
 }
 

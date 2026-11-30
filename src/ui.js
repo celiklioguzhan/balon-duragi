@@ -5,8 +5,8 @@ const COLOR_NAMES = ['Kırmızı', 'Sarı', 'Yeşil', 'Mavi', 'Mor', 'Pembe'];
 const COLOR_HEX = ['#f2606c', '#f5c851', '#4fca92', '#5ea2ef', '#a888ef', '#ef80be'];
 const KEY = 'balon-duragi-v4';
 const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0, tutor: false, tutorPaid: false });
-let save = { stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 };
+const freshSave = () => ({ stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0, komando: 0, pasa: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0, tutor: false, tutorPaid: false });
+let save = { stars: LEVELS.map(() => 0), gold: LEVELS.map(() => false), combo: LEVELS.map(() => 0), muted: false, diamonds: 0, cats: { zipzip: 0, yumak: 0, mirmir: 0, golge: 0, tembel: 0, komando: 0, pasa: 0 }, given: {}, demo: {}, diaTip: false, wheel: '', seen: {}, dev: false, spent: 0 };
 let game = null, levelIndex = 0, hardMode = false, cell = 48, busy = false;
 let testMode = false, shownScore = 0, litStars = 0, skipFinale = false, extraBuys = 0;
 const EXTRA_MOVES = 5, EXTRA_COST = [3, 5, 8];   // kaybedince yıldızla ek hamle; sonra parayla da alınabilecek
@@ -188,6 +188,19 @@ const CAT_LOOKS = {
   mirmir: { name: 'Mırmır', eye: '#ffd23f', chest: '#c9cfe6', fur: (x, y) => ((x + y) % 5 === 0 ? '#8d95b8' : '#6b7396') },
   golge:  { name: 'Gölge',  eye: '#7dff9a', chest: '#4a4160', fur: (x, y) => ((x * 3 + y) % 7 === 0 ? '#4a4160' : '#2d2740') },
   tembel: { name: 'Tembel', eye: '#4aa8ff', chest: '#fffaf0', fur: (x, y) => (y <= 3 || x >= 13 || y >= 14 ? '#9a6b4a' : '#f3dfb8') },
+  komando: { name: 'Komando', eye: '#2a1a5e', chest: '#f3e6c4', fur: (x, y) => ((x * 7 + y * 3) % 9 < 2 ? '#5d6b34' : (x + y * 2) % 7 === 0 ? '#8a7a45' : '#9fae5c'),
+    extra: px => {
+      for (let x = 1; x <= 12; x++) px(x, 4, '#e2323f');      // kırmızı alın bandı
+      px(13, 4, '#e2323f'); px(14, 5, '#e2323f'); px(14, 3, '#b3202c');
+      for (const [x, y] of [[0, 11], [1, 11], [2, 11], [3, 11], [0, 12], [2, 12]]) px(x, y, '#3b3f4a');   // sol taramalı
+      for (const [x, y] of [[11, 12], [12, 12], [13, 12], [14, 12], [15, 12], [13, 13]]) px(x, y, '#3b3f4a'); // sağ taramalı
+      px(0, 10, '#ffd23f'); px(15, 11, '#ffd23f');
+    } },
+  pasa:   { name: 'Paşa', eye: '#ffb000', chest: '#ffffff', fur: (x, y) => ((x >= 11 && y >= 10) ? '#e9edf5' : '#ffffff'),
+    extra: px => {
+      for (const [x, y] of [[2, 4], [3, 5], [4, 5], [11, 4], [10, 5], [9, 5]]) px(x, y, '#2a1a5e');    // çatık kaşlar
+      for (const [x, y] of [[4, 8], [3, 8], [2, 9], [1, 8], [9, 8], [10, 8], [11, 9], [12, 8]]) px(x, y, '#4a4a5e'); // bıyık
+    } },
   yavru:  { name: 'Yavru', eye: '#4aa8ff', chest: '#ffffff', fur: (x, y) => ((x >= 8 && y <= 5) || (x >= 12 && y >= 9) ? '#c9cfe6' : '#ffffff') },
 };
 const CAT_IMG = {};
@@ -208,6 +221,7 @@ function buildCats() {
             ctx.fillRect(x, y, 1, 1);
           }
         }
+        if (look.extra) look.extra((x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); });
         return cv.toDataURL();
       } catch (e) { return ''; }
     });
@@ -1072,7 +1086,9 @@ function drawBoardBg() {
 }
 function measure() {
   const box = $('#boardWrap').getBoundingClientRect();
-  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, box.height / ROWS, 110)));
+  const sb = $('#scorebar'), st = $('#strip');
+  const used = st.getBoundingClientRect().height + (sb.hidden ? 0 : sb.getBoundingClientRect().height) + 6 * 2 + 4;
+  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, (box.height - used) / ROWS, 110)));
   board.style.width = cell * COLS + 'px';
   board.style.height = cell * ROWS + 'px';
   board.style.setProperty('--cell', cell + 'px');
@@ -1651,8 +1667,49 @@ async function runCat(kind, r, c) {
     shade.classList.add('out');
     setTimeout(() => shade.remove(), 300);
     await wait(200);
+  } else if (kind === 'komando') {
+    // Tosun alttan zıplar, iki taramalıyla tahtayı tarar
+    jump(ROWS - 1.2, c, 320); await wait(340);
+    face(true);
+    cat.classList.add('recoil');
+    say('Tosun: Ateş serbest!', true);
+    let side = 0;
+    for (const [y, x] of res.targets) {
+      side = 1 - side;
+      const from = [ROWS - 1.4, c + (side ? 0.45 : -0.45)];
+      fxZap(from, [y, x], '#ffd23f');
+      fxStars(from[0], from[1], '#fff3a6', 3);
+      beep(side ? 1400 : 1200, 0.05, 'square', 0.06, 0.4);
+      await wait(70);
+      hit(y, x);
+      fxRing(y, x, '#ffd23f', cell * 0.6, 0.25, 3);
+      await wait(45);
+    }
+    cat.classList.remove('recoil');
+    buzz(40);
+    await wait(300);
+  } else if (kind === 'pasa') {
+    // Paşa ortaya gelir, bıyığını burar, sert bakar: baktığı üç yer patlar
+    moveTo(ROWS / 2 - 0.5, 3, 700); await wait(720);
+    cat.classList.add('glare');
+    fxText(ROWS / 2 - 1.4, 3, 'Hmm…', '#ffffff', cell * 0.5, 0.9);
+    beep(110, 0.5, 'sawtooth', 0.08, 0.7);
+    await wait(550);
+    for (const [cy, cx] of res.splash || []) {
+      const eye = [ROWS / 2 - 0.85, 3];
+      fxZap([eye[0], eye[1] - 0.15], [cy, cx], '#ff3b3b');
+      fxZap([eye[0], eye[1] + 0.15], [cy, cx], '#ff7a7a');
+      await wait(180);
+      fxRing(cy, cx, '#ff3b3b', cell * 2.2, 0.55, 9); fxDebris(cy, cx);
+      for (const [y, x] of res.targets) if (Math.abs(y - cy) <= 1 && Math.abs(x - cx) <= 1) hit(y, x);
+      beep(80, 0.35, 'sawtooth', 0.16, 0.4); buzz(60);
+      if (!reduced) flash(board, 'shake', 340);
+      await wait(320);
+    }
+    cat.classList.remove('glare');
+    await wait(200);
   } else if (kind === 'tembel') {
-    // Paşa ağır ağır yürür, yastığına kıvrılır; gece çöker, rüyasında kum saati geri döner,
+    // Mışıl ağır ağır yürür, yastığına kıvrılır; gece çöker, rüyasında kum saati geri döner,
     // her horlamada bir ay ışığı hamle sayacına uçar
     moveTo(r, c, 900); await wait(950);
     fxText(r - 0.7, c + 0.1, 'Haaav~', '#fff3c4', cell * 0.42, 1.1);
@@ -1707,7 +1764,7 @@ async function runCat(kind, r, c) {
   let n = 0;
   for (const step of res.steps) await playStep(step, ++n);
   if (isDemo) say(CATS[kind].after + ' +1 hediye!');
-  else if (kind === 'tembel') say('Paşa zamanı geri sardı: +3 hamle', true);
+  else if (kind === 'tembel') say('Mışıl zamanı geri sardı: +3 hamle', true);
   await settle(res, isDemo ? 0 : n);
 }
 
