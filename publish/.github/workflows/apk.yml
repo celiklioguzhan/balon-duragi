@@ -1,5 +1,5 @@
 # Her gönderimde Android uygulamasını derler ve "apk" sürümü olarak yayınlar.
-# İndirme linki: https://github.com/celiklioguzhan/balon-oyun/releases/latest/download/BalonDuragi.apk
+# İndirme linki: https://github.com/celiklioguzhan/balon-oyunu/releases/latest/download/BalonDuragi.apk
 #
 # İmza: depoda anahtar yoktur. IMZA_JKS / IMZA_SIFRE gizli değişkenleri (Settings > Secrets) varsa onlar kullanılır;
 # yoksa ilk derlemede bir test anahtarı üretilir ve GitHub'ın gizli önbelleğinde saklanır, sonraki derlemeler

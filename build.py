@@ -3,7 +3,7 @@
 
 src/head.html + src/core.js + src/ui.js
   -> index.html            okunaklı tek dosya (gizli depoda kalır, geliştirme için)
-  -> ../balon-oyun/        yayın deposu: sıkıştırılmış oyun + sw.js + manifest + simgeler + Android kabuğu
+  -> ../balon-oyunu/        yayın deposu: sıkıştırılmış oyun + sw.js + manifest + simgeler + Android kabuğu
 
 Kullanım: python3 build.py [yayın deposu yolu]
 Sıkıştırma için esbuild gerekir (ESBUILD ortam değişkeni ya da PATH).
@@ -11,7 +11,7 @@ Sıkıştırma için esbuild gerekir (ESBUILD ortam değişkeni ya da PATH).
 import os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, '..', 'balon-oyun')
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, '..', 'balon-oyunu')
 ESBUILD = os.environ.get('ESBUILD') or shutil.which('esbuild') or '/opt/npm-tools/node_modules/esbuild/bin/esbuild'
 NOTICE = '<!-- © 2026 Oğuzhan Çelikli. Tüm hakları saklıdır. Kopyalanması, değiştirilmesi ve yeniden yayımlanması yasaktır. -->'
 

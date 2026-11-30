@@ -24,7 +24,7 @@ import android.webkit.WebViewClient;
  */
 public class MainActivity extends Activity {
 
-    private static final String ONLINE_URL = "https://celiklioguzhan.github.io/balon-oyun/";
+    private static final String ONLINE_URL = "https://celiklioguzhan.github.io/balon-oyunu/";
     private static final String OFFLINE_URL = "file:///android_asset/index.html";
 
     private WebView web;
