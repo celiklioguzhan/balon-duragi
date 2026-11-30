@@ -509,41 +509,6 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 #strip { align-items: center; }
 #tutSkip, #skipBtn { position: static; flex: none; align-self: center; padding: 5px 12px; font-size: 14px; }
 
-/* ---------- cam görünümü (iPhone tarzı buzlu cam) ---------- */
-:root {
-  --glass-bg: linear-gradient(160deg, rgba(255,255,255,0.75), rgba(255,255,255,0.38));
-  --glass-dark: linear-gradient(160deg, rgba(58,40,130,0.72), rgba(30,18,80,0.55));
-  --glass-line: rgba(255,255,255,0.75);
-  --glass-shadow: 0 8px 22px rgba(30, 20, 80, 0.18), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(255,255,255,0.25);
-}
-.icon-btn, .moves, .goal, .catbtn, .pill, .boss, #msg, .sbar {
-  background: var(--glass-bg) !important; border: 1.5px solid var(--glass-line) !important;
-  box-shadow: var(--glass-shadow) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
-}
-.combo, .count, #devBar button {
-  background: var(--glass-dark) !important; border: 1.5px solid rgba(255,255,255,0.35) !important;
-  box-shadow: 0 8px 22px rgba(30, 20, 80, 0.25), inset 0 1px 0 rgba(255,255,255,0.35) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
-}
-.icon-btn { border-radius: 50% !important; color: var(--ink); }
-.icon-btn:active, .catbtn:active, .pill:active { transform: scale(0.94); }
-.moves, .combo { border-radius: 16px !important; }
-.goal { border-radius: 999px !important; }
-.catbtn { border-radius: 18px !important; }
-.pill { border-radius: 999px; color: var(--ink); font-family: var(--font-display); font-weight: 800; }
-#msg { border-radius: 18px !important; }
-.sbar { border-radius: 999px !important; }
-.house { box-shadow: 0 6px 14px rgba(30, 20, 80, 0.2); }
-/* harita başlığı: beyaz şerit yerine saydam cam */
-.map-head { background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.18)) !important; border-bottom: 1px solid rgba(255,255,255,0.7) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); box-shadow: 0 6px 20px rgba(30, 20, 80, 0.15); position: relative; }
-#map { position: relative; }
-#map .map-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; }
-#mapScroll { padding-top: 0; }
-#devBar { background: rgba(30, 18, 80, 0.55) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-#wheelFab { background: var(--glass-bg) !important; border: 1.5px solid var(--glass-line) !important; box-shadow: var(--glass-shadow) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-
 /* ---------- büyük ekranlar (tablet) ve küçük ekranlar ---------- */
 @media (min-width: 600px) {
   #game.screen { max-width: min(760px, 100vw); }
@@ -562,21 +527,95 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
   .catbtn { width: 40px; height: 36px; }
 }
 
-/* ---------- cam düğmeler, ikinci tur: beyaz cam, net yazı ---------- */
-.count, #devBar button {
-  background: linear-gradient(160deg, rgba(255,255,255,0.82), rgba(255,255,255,0.5)) !important;
-  color: var(--ink) !important; border: 1.5px solid rgba(255,255,255,0.95) !important;
-  box-shadow: 0 6px 16px rgba(30, 20, 80, 0.16), inset 0 1px 0 #fff !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+
+/* ================= OYUN TEMASI: parlak, tombul, 3 boyutlu düğmeler (Royal Match / Candy Crush çizgisi) ================= */
+:root {
+  --j-blue: #6cc4ff, #2f8cf0, #1d5fc4; --e-blue: #17418f;
+  --j-green: #8ef06a, #3dcc3a, #1f9a2c; --e-green: #136b1f;
+  --j-gold: #ffe98a, #ffc12e, #f08c00; --e-gold: #a65a00;
+  --j-purple: #c79bff, #8a4dff, #5a22c9; --e-purple: #3a1291;
+  --j-pink: #ffa3d2, #ff5aa8, #d22d7c; --e-pink: #8f1650;
+  --j-navy: #4a3aa8, #2f2482, #1e1660; --e-navy: #120c40;
 }
-.count.star { color: #b97c00 !important; }
-.count.dia { color: #0b6fc4 !important; }
-#devBar { background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.55)) !important; border-top: 1px solid rgba(255,255,255,0.8); }
-#devBar button { font-size: 13px; padding: 7px 8px; border-radius: 999px !important; }
-#devBar button.on { background: linear-gradient(160deg, #ffe27a, #ffc61a) !important; color: var(--ink) !important; }
-.combo { background: linear-gradient(160deg, rgba(58,36,140,0.92), rgba(42,26,94,0.85)) !important; }
-#wheelFab { background: linear-gradient(160deg, rgba(255,255,255,0.9), rgba(255,255,255,0.65)) !important; border-radius: 22px; }
-.map-head { background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.35)) !important; }
+.j, .icon-btn, .moves, .combo, .catbtn, .pill, .btn, .count, #devBar button, #wheelFab {
+  position: relative; border: 2.5px solid var(--ink) !important; color: #fff;
+  font-family: var(--font-display); font-weight: 800;
+  text-shadow: 0 2px 0 rgba(20, 10, 60, 0.45);
+  background: linear-gradient(180deg, var(--c1) 0%, var(--c2) 52%, var(--c3) 100%) !important;
+  box-shadow: 0 4px 0 var(--ce), 0 7px 12px rgba(20, 10, 60, 0.28), inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.14) !important;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.icon-btn:active, .catbtn:active, .pill:active, .btn:active, .count.dia:active, #devBar button:active, #wheelFab:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ce), 0 3px 6px rgba(20, 10, 60, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.14) !important;
+}
+/* renkler */
+.icon-btn, .btn.ghost, #devBar button { --c1: #6cc4ff; --c2: #2f8cf0; --c3: #1d5fc4; --ce: #17418f; }
+.btn.primary { --c1: #8ef06a; --c2: #3dcc3a; --c3: #1f9a2c; --ce: #136b1f; }
+.btn.goldb, .moves, #wheelFab, #devBar button.on, .pill { --c1: #ffe98a; --c2: #ffc12e; --c3: #f08c00; --ce: #a65a00; }
+.combo { --c1: #c79bff; --c2: #8a4dff; --c3: #5a22c9; --ce: #3a1291; }
+.count { --c1: #5a48c4; --c2: #3a2c96; --c3: #261c6e; --ce: #120c40; }
+.catbtn { --c1: #fff6dc; --c2: #ffe3a1; --c3: #f4b860; --ce: #a65a00; text-shadow: none; }
+/* biçimler */
+.icon-btn { border-radius: 50% !important; font-size: 18px; color: #fff; }
+.moves { border-radius: 16px !important; color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+.moves b { color: var(--ink); }
+.moves.low { --c1: #ffb3b3; --c2: #ff5a5a; --c3: #d12a2a; --ce: #7a0f0f; color: #fff; }
+.moves.low b { color: #fff; }
+.combo { border-radius: 16px !important; }
+.combo b { color: #fff3a6 !important; }
+.pill { border-radius: 999px; color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.6); padding: 5px 12px; }
+.btn { border-radius: 18px !important; }
+.btn.goldb { color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+.btn small { color: inherit; opacity: 0.85; }
+.btn:disabled { filter: grayscale(0.6) brightness(0.95); }
+.catbtn { border-radius: 16px !important; }
+.catbtn em { background: #ff3b5c !important; color: #fff !important; border: 2px solid var(--ink) !important; text-shadow: none; }
+/* hedef çipleri ve boss paneli: koyu lacivert çerçeve, beyaz sayı */
+.goal, .boss {
+  background: linear-gradient(180deg, rgba(58, 44, 150, 0.92), rgba(30, 22, 100, 0.92)) !important;
+  border: 2.5px solid var(--ink) !important; color: #fff;
+  box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255,255,255,0.25) !important;
+}
+.goal { border-radius: 999px !important; text-shadow: 0 2px 0 rgba(0,0,0,0.4); }
+.goal.ok { --c: #3dcc3a; background: linear-gradient(180deg, #5ee05a, #23a02e) !important; }
+.boss { border-radius: 18px !important; }
+.boss b, .boss small, #bossName, .boss-timer span { color: #fff !important; }
+.boss-timer { background: linear-gradient(180deg, #ff7a7a, #d12a2a) !important; border: 2.5px solid var(--ink) !important; color: #fff !important; }
+/* konuşma balonu: çizgi film beyazı */
+#msg { background: #fff !important; border: 2.5px solid var(--ink) !important; border-radius: 18px !important; box-shadow: 0 3px 0 rgba(42,26,94,0.35) !important; }
+/* puan barı: koyu oluk, şeker çizgili dolgu */
+.sbar { background: linear-gradient(180deg, #1e1660, #3a2c96) !important; border: 2.5px solid var(--ink) !important; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 2px 0 rgba(255,255,255,0.5) !important; border-radius: 999px !important; }
+#sFill { background: repeating-linear-gradient(135deg, rgba(255,255,255,0.28) 0 8px, rgba(255,255,255,0) 8px 16px), linear-gradient(180deg, #ffe066, #ffb21e 60%, #ff8a1e) !important; }
+.sstar { color: #5a4fa0; }
+.sstar.on { color: #ffd23f; text-shadow: 0 0 8px rgba(255, 220, 80, 0.9); }
+#scoreNum { color: #fff; text-shadow: 0 2px 0 var(--ink), 0 0 2px var(--ink); -webkit-text-stroke: 1px var(--ink); paint-order: stroke fill; }
+.station b { color: #fff; text-shadow: 0 2px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; }
+/* harita başlığı: saydam lacivert şerit, beyaz yazı */
+#map { position: relative; }
+#map .map-head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; flex-wrap: wrap; row-gap: 6px;
+  background: linear-gradient(180deg, rgba(30, 20, 90, 0.62), rgba(30, 20, 90, 0.28)) !important; border-bottom: 0 !important;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.map-head h1 { color: #ff6fae; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+.map-head p { color: #fff; text-shadow: 0 1px 0 var(--ink); }
+.count { border-radius: 999px !important; padding: 4px 12px 4px 6px !important; font-size: 16px; }
+.count.star { color: #fff !important; }
+.count.star::first-letter { color: #ffd23f; }
+#devBar { background: linear-gradient(180deg, rgba(30, 20, 90, 0.35), rgba(30, 20, 90, 0.6)) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); gap: 10px !important; }
+#devBar button { border-radius: 999px !important; font-size: 13px; padding: 6px 8px; }
+#devBar button.on { color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+#wheelFab { border-radius: 22px !important; color: var(--ink); text-shadow: 0 1px 0 rgba(255,255,255,0.6); }
+/* balonlar: her renk ayrı folyo balon şekli */
+.b { border-radius: 0 !important; filter: drop-shadow(0 3px 2px rgba(10, 5, 40, 0.35)); }
+.b::before, .b::after { content: none !important; display: none !important; }
+.inner.b { inset: 3% !important; }
+.b.charged { box-shadow: none !important; filter: drop-shadow(0 0 6px #ffe94d) drop-shadow(0 0 10px #fff6a8) brightness(1.15); }
+.b.c0 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g0%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff9aa6%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23ff4d62%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c21f3c%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M50 84 C24 66 9 52 9 33 C9 19 19 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C81 10 91 19 91 33 C91 52 76 66 50 84Z%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 84 C24 66 9 52 9 33 C9 19 19 10 31 10 C40 10 46 15 50 22 C54 15 60 10 69 10 C81 10 91 19 91 33 C91 52 76 66 50 84Z%22 fill=%22url(%23g0)%22 stroke=%22url(%23g0)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 87 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 89 L55 89 L50 83Z%22 fill=%22%23c21f3c%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.b.c1 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g1%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffef9a%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23ffc63a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d98a00%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points=%2250.0,3.0 62.3,30.0 91.8,33.4 70.0,53.5 75.9,82.6 50.0,68.0 24.1,82.6 30.0,53.5 8.2,33.4 37.7,30.0%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%2250.0,3.0 62.3,30.0 91.8,33.4 70.0,53.5 75.9,82.6 50.0,68.0 24.1,82.6 30.0,53.5 8.2,33.4 37.7,30.0%22 fill=%22url(%23g1)%22 stroke=%22url(%23g1)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 91 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 93 L55 93 L50 87Z%22 fill=%22%23d98a00%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.b.c2 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g2%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23a8f5cf%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%232fd18a%22/%3E%3Cstop offset=%221%22 stop-color=%22%230e8f5a%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M50 6 C73 6 89 23 89 44 C89 66 70 82 50 84 C30 82 11 66 11 44 C11 23 27 6 50 6Z%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 6 C73 6 89 23 89 44 C89 66 70 82 50 84 C30 82 11 66 11 44 C11 23 27 6 50 6Z%22 fill=%22url(%23g2)%22 stroke=%22url(%23g2)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 87 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 89 L55 89 L50 83Z%22 fill=%22%230e8f5a%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.b.c3 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g3%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23b6dcff%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%233f9cff%22/%3E%3Cstop offset=%221%22 stop-color=%22%231a5fd0%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d=%22M50 5 C50 5 85 41 85 60 C85 76 70 87 50 87 C30 87 15 76 15 60 C15 41 50 5 50 5Z%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 5 C50 5 85 41 85 60 C85 76 70 87 50 87 C30 87 15 76 15 60 C15 41 50 5 50 5Z%22 fill=%22url(%23g3)%22 stroke=%22url(%23g3)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 90 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 92 L55 92 L50 86Z%22 fill=%22%231a5fd0%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.b.c4 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g4%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23e0c8ff%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23a36bff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236b33d1%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpolygon points=%2228,10 72,10 92,34 50,86 8,34%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%2228,10 72,10 92,34 50,86 8,34%22 fill=%22url(%23g4)%22 stroke=%22url(%23g4)%22 stroke-width=%223%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M8 34 H92 M28 10 L38 34 L50 86 M72 10 L62 34 L50 86 M38 34 L50 10 L62 34%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%220.35%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M50 89 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 91 L55 91 L50 85Z%22 fill=%22%236b33d1%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
+.b.c5 { background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3CradialGradient id=%22g5%22 cx=%2236%25%22 cy=%2230%25%22 r=%2275%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffc9e8%22/%3E%3Cstop offset=%220.45%22 stop-color=%22%23ff6fbf%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cf3a8e%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2250.0%22 cy=%2224.0%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2270.9%22 cy=%2239.2%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2262.9%22 cy=%2263.8%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2237.1%22 cy=%2263.8%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2229.1%22 cy=%2239.2%22 r=%2220%22 fill=%22%232a1a5e%22 stroke=%22%232a1a5e%22 stroke-width=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2246%22 r=%2222%22 fill=%22%232a1a5e%22/%3E%3Ccircle cx=%2250.0%22 cy=%2224.0%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2270.9%22 cy=%2239.2%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2262.9%22 cy=%2263.8%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2237.1%22 cy=%2263.8%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2229.1%22 cy=%2239.2%22 r=%2220%22 fill=%22url(%23g5)%22 stroke=%22none%22 stroke-width=%220%22/%3E%3Ccircle cx=%2250%22 cy=%2246%22 r=%2222%22 fill=%22url(%23g5)%22/%3E%3Cpath d=%22M50 89 q-4 5 0 9%22 fill=%22none%22 stroke=%22%232a1a5e%22 stroke-width=%222.2%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M45 91 L55 91 L50 85Z%22 fill=%22%23cf3a8e%22 stroke=%22%232a1a5e%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22/%3E%3Cellipse cx=%2234%22 cy=%2226%22 rx=%2210%22 ry=%226.5%22 fill=%22%23fff%22 opacity=%220.85%22 transform=%22rotate(-30 34 26)%22/%3E%3Ccircle cx=%2246%22 cy=%2220%22 r=%222.6%22 fill=%22%23fff%22 opacity=%220.8%22/%3E%3C/svg%3E") center / contain no-repeat !important; }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }

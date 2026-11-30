@@ -27,8 +27,10 @@ Tek dosyalık oynanabilir prototip. `index.html` dosyasına çift tıklayınca t
 ## Öğretici kartlar
 - Tahtada bir şey ilk kez görününce oyun durur, tahtanın altında ya da üstünde bir kart çıkar ve tahtadaki yerleri parlar: yıldırım, bomba, gökkuşağı, aşırı yüklü balon, sandık, buz, zincir, yavru kedi, kor, kül, lav, Doomie ve boss savaşı. "Anladım" deyince oyun devam eder. Her biri bir kez gösterilir (`LEARN`, `save.seen`); Sıfırla ile yeniden görünür.
 
-## Göz dostu görünüm
-- Balon renkleri biraz yumuşatıldı, parlama küçüldü, balonlar arasında daha çok boşluk var, tahta zemini damalı yerine neredeyse düz. Renk körlüğü için balonlardaki şekiller (●▲■◆★♥) daha belirgin.
+## Görünüm
+- Her renk ayrı bir folyo balon şekli: kırmızı kalp, sarı yıldız, yeşil yuvarlak, mavi damla, mor elmas, pembe çiçek. Renk körleri de şekilden ayırt eder (`art/balloons.py` üretir).
+- Düğmeler tombul, parlak ve 3 boyutlu (basınca çöker): mavi geri/ses, altın hamle, mor kombo, yeşil Oyna, lacivert hedef çipleri ve sayaçlar. Harita başlığı saydam lacivert.
+- Tahta zemini neredeyse düz, balonlar arasında boşluk var.
 
 ## Harita ve etaplar
 - Harita, ağaçların arasından kıvrılan bir patika; 60 durak var. İlk 20 durağın her biri, bir burcun ve gezegeninin ruhunu taşıyan bir yer adı:
