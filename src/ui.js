@@ -1069,7 +1069,7 @@ function drawBoardBg() {
 }
 function measure() {
   const box = $('#boardWrap').getBoundingClientRect();
-  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, box.height / ROWS, 76)));
+  cell = Math.max(24, Math.floor(Math.min(box.width / COLS, box.height / ROWS, 110)));
   board.style.width = cell * COLS + 'px';
   board.style.height = cell * ROWS + 'px';
   board.style.setProperty('--cell', cell + 'px');
