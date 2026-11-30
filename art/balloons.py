@@ -52,8 +52,9 @@ def svg(i):
     o += f'<path d="M{kx} {ky + 3} q-4 5 0 9" fill="none" stroke="{INK}" stroke-width="2.2" stroke-linecap="round"/>'
     o += f'<path d="M{kx - 5} {ky + 5} L{kx + 5} {ky + 5} L{kx} {ky - 1}Z" fill="{dk}" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/>'
     # parlama ve alt gölge
-    o += f'<ellipse cx="34" cy="26" rx="10" ry="6.5" fill="#fff" opacity="0.85" transform="rotate(-30 34 26)"/>'
-    o += f'<circle cx="46" cy="20" r="2.6" fill="#fff" opacity="0.8"/>'
+    hx, hy, hr = [(30, 26, 1), (42, 38, 0.8), (34, 24, 1), (40, 48, 0.9), (32, 22, 0.8), (36, 30, 0.9)][i]
+    o += f'<ellipse cx="{hx}" cy="{hy}" rx="{9 * hr:.1f}" ry="{6 * hr:.1f}" fill="#fff" opacity="0.85" transform="rotate(-30 {hx} {hy})"/>'
+    o += f'<circle cx="{hx + 11 * hr:.1f}" cy="{hy - 5 * hr:.1f}" r="{2.4 * hr:.1f}" fill="#fff" opacity="0.8"/>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{o}</svg>'
 css = ''
 for i in range(6):

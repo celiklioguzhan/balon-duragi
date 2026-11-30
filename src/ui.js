@@ -199,7 +199,9 @@ const CAT_LOOKS = {
   pasa:   { name: 'Paşa', eye: '#ffb000', chest: '#ffffff', fur: (x, y) => ((x >= 11 && y >= 10) ? '#e9edf5' : '#ffffff'),
     extra: px => {
       for (const [x, y] of [[2, 4], [3, 5], [4, 5], [11, 4], [10, 5], [9, 5]]) px(x, y, '#2a1a5e');    // çatık kaşlar
-      for (const [x, y] of [[4, 8], [3, 8], [2, 9], [1, 8], [9, 8], [10, 8], [11, 9], [12, 8]]) px(x, y, '#4a4a5e'); // bıyık
+      // kocaman burma bıyık: burnun altından iki yana açılıp uçları yukarı kıvrılır
+      for (const [x, y] of [[2, 8], [3, 8], [4, 8], [5, 8], [8, 8], [9, 8], [10, 8], [11, 8], [1, 7], [12, 7], [4, 9], [5, 9], [8, 9], [9, 9]]) px(x, y, '#7a5236');
+      for (const [x, y] of [[3, 8], [10, 8], [5, 9], [8, 9]]) px(x, y, '#5a3a24');
     } },
   yavru:  { name: 'Yavru', eye: '#4aa8ff', chest: '#ffffff', fur: (x, y) => ((x >= 8 && y <= 5) || (x >= 12 && y >= 9) ? '#c9cfe6' : '#ffffff') },
 };
@@ -1087,7 +1089,8 @@ function drawBoardBg() {
 function measure() {
   const box = $('#boardWrap').getBoundingClientRect();
   const sb = $('#scorebar'), st = $('#strip');
-  const used = st.getBoundingClientRect().height + (sb.hidden ? 0 : sb.getBoundingClientRect().height) + 6 * 2 + 4;
+  const cb = $('#catbar');
+  const used = st.getBoundingClientRect().height + (sb.hidden ? 0 : sb.getBoundingClientRect().height) + (cb.hidden ? 0 : Math.max(52, cb.getBoundingClientRect().height) + 4) + 6 * 3 + 4;
   cell = Math.max(24, Math.floor(Math.min(box.width / COLS, (box.height - used) / ROWS, 110)));
   board.style.width = cell * COLS + 'px';
   board.style.height = cell * ROWS + 'px';
