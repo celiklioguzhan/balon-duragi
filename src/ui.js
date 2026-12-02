@@ -404,7 +404,7 @@ function zoneAt(y) { const l = levelAtY(y); return l < ZONE_FROM.kar ? 'orman' :
 // Gündüz/gece telefonun saatine göre; hava durumu güne göre (her gün aynı)
 function mapHour() { return typeof window.MAP_HOUR === 'number' ? window.MAP_HOUR : new Date().getHours(); }
 function dayPart() { const h = mapHour(); return h >= 20 || h < 6 ? 'night' : h >= 18 ? 'dusk' : h < 8 ? 'dawn' : 'day'; }
-function rainyToday() { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return typeof window.MAP_RAIN === 'boolean' ? window.MAP_RAIN : ((k * 2654435761) >>> 0) % 10 < 3; }
+function rainyToday() { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return typeof window.MAP_RAIN === 'boolean' ? window.MAP_RAIN : ((k * 2654435761) >>> 0) % 10 < 2; }
 function snowTreeSvg(x, y, s) {
   let o = '<ellipse cx="' + (x + 5 * s) + '" cy="' + (y + 1) + '" rx="' + 17 * s + '" ry="' + 6 * s + '" fill="rgba(60,90,140,0.25)"/>' +
     '<rect x="' + (x - 3 * s) + '" y="' + (y - 13 * s) + '" width="' + 6 * s + '" height="' + 14 * s + '" rx="' + 2 * s + '" fill="#7a4d24"/>';
@@ -471,7 +471,7 @@ function renderMap() {
   // uzay: yıldızlar, gezegenler, en tepede halkalı dev gezegen
   for (let i = 0; i < 140; i++) {
     const y = rng() * (yU + 120), x = rng() * MAP_W, r = rng() < 0.15 ? 2.2 : 1.2;
-    o += '<circle class="tw" style="animation-delay:' + (rng() * 3).toFixed(2) + 's" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r + '" fill="#fff"/>';
+    o += '<circle' + (dl => i % 10 ? '' : ' class="tw" style="animation-delay:' + dl + 's"')((rng() * 3).toFixed(2)) + ' cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r + '" fill="#fff"/>';
   }
   o += '<g transform="translate(280 78)"><circle r="46" fill="#ffb86b" stroke="#2a1a5e" stroke-width="3"/><path d="M-44 -8 q44 14 88 0" stroke="#ff8a3c" stroke-width="7" fill="none"/><path d="M-40 14 q40 12 80 0" stroke="#ff8a3c" stroke-width="5" fill="none"/><ellipse rx="74" ry="15" fill="none" stroke="#ffe3a8" stroke-width="7" transform="rotate(-16)"/><ellipse rx="74" ry="15" fill="none" stroke="#2a1a5e" stroke-width="2" transform="rotate(-16)"/></g>';
   o += '<g transform="translate(60 120)"><circle r="16" fill="#7fd6ff" stroke="#2a1a5e" stroke-width="2.5"/><path d="M-10 -6 q6 -4 10 2 q4 6 10 2" stroke="#3fae49" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
@@ -693,7 +693,7 @@ function renderMap() {
     o += '<defs><linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" y1="' + (yTop - 200) + '" x2="0" y2="' + yTop + '"><stop offset="0" stop-color="' + tint[0] + '" stop-opacity="0"/><stop offset="1" stop-color="' + tint[0] + '" stop-opacity="' + tint[1] + '"/></linearGradient></defs>';
     o += '<rect y="' + (yTop - 200) + '" width="' + MAP_W + '" height="200" fill="url(#tint)" pointer-events="none"/>';
     o += '<rect y="' + yTop + '" width="' + MAP_W + '" height="' + (MAP_H - yTop) + '" fill="' + tint[0] + '" opacity="' + tint[1] + '" pointer-events="none"/>';
-    if (part === 'night') for (let i = 0; i < 160; i++) o += '<circle class="tw" style="animation-delay:' + (rng() * 3).toFixed(2) + 's" cx="' + (rng() * MAP_W).toFixed(0) + '" cy="' + (yTop + rng() * (MAP_H - yTop)).toFixed(0) + '" r="' + (rng() < 0.2 ? 1.8 : 1.1) + '" fill="#fff" opacity="0.8" pointer-events="none"/>';
+    if (part === 'night') for (let i = 0; i < 160; i++) o += '<circle' + (dl => i % 10 ? '' : ' class="tw" style="animation-delay:' + dl + 's"')((rng() * 3).toFixed(2)) + ' cx="' + (rng() * MAP_W).toFixed(0) + '" cy="' + (yTop + rng() * (MAP_H - yTop)).toFixed(0) + '" r="' + (rng() < 0.2 ? 1.8 : 1.1) + '" fill="#fff" opacity="0.8" pointer-events="none"/>';
   }
   // duraklar
   LEVELS.forEach((level, i) => {
@@ -2403,8 +2403,41 @@ function renderDevBar() {
   $('#devReset').textContent = rst ? 'Eski kaydı geri getir' : 'Sıfırla';
   $('#devReset').classList.toggle('on', rst);
 }
+// Gizli giriş: haritadaki yıldız sayısına 2 saniye içinde 5 kez dokununca şifre sorulur.
+// Not: şifre oyunun içinde durur; oyuncuların rastgele açmasını engeller ama gerçek bir güvenlik değildir.
+const DEV_PIN = '0911';
+function setDevVisible(on) {
+  $('#map').classList.toggle('dev-on', !!on);
+  updateWeather(); placeCoach();
+}
+function askDevPin() {
+  if ($('#pinBox')) return;
+  const box = document.createElement('div');
+  box.id = 'pinBox';
+  box.innerHTML = '<form class="pin-card"><b>Yönetici girişi</b><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Şifre" placeholder="Şifre"><small id="pinMsg"></small><div class="pin-row"><button type="button" class="btn ghost" id="pinNo">Vazgeç</button><button type="submit" class="btn primary">Aç</button></div></form>';
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('#pinNo').addEventListener('click', close);
+  box.addEventListener('click', ev => { if (ev.target === box) close(); });
+  box.querySelector('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = box.querySelector('#pinIn');
+    if (inp.value === DEV_PIN) { close(); setDevVisible(true); meow(); }
+    else { inp.value = ''; box.querySelector('#pinMsg').textContent = 'Şifre yanlış'; buzz(80); inp.focus(); }
+  });
+  setTimeout(() => box.querySelector('#pinIn').focus(), 50);
+}
 function initDevBar() {
   renderDevBar();
+  // yönetici modu açık bırakıldıysa düğmeler görünür kalsın ki kapatılabilsin
+  setDevVisible(lsGet(ADMIN_KEY) !== null);
+  let taps = [];
+  $('#totalStars').addEventListener('click', () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2000);
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; if ($('#map').classList.contains('dev-on')) setDevVisible(false); else askDevPin(); }
+  });
   $('#devAdmin').addEventListener('click', () => {
     const backup = lsGet(ADMIN_KEY);
     if (backup === null) {

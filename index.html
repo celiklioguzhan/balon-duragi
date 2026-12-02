@@ -458,15 +458,19 @@ body.doom #msg { color: var(--ink); }
 .shade.cells { background: none !important; }
 .shade.cells > i { position: absolute; width: calc(var(--cell) + 0.5px); height: calc(var(--cell) + 0.5px); background: rgba(16, 8, 44, 0.72); }
 .shade.night.cells > i { background: rgba(14, 22, 70, 0.62); }
-#weather { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; overflow: hidden; }
-#weather.w-rain { background-image: linear-gradient(105deg, transparent 0 48%, rgba(220, 240, 255, 0.7) 49% 51%, transparent 52%), linear-gradient(105deg, transparent 0 48%, rgba(220, 240, 255, 0.45) 49% 51%, transparent 52%); background-size: 22px 46px, 31px 67px; animation: rain 0.55s linear infinite; background-color: rgba(40, 60, 110, 0.12); }
-@keyframes rain { to { background-position: -10px 46px, -14px 67px; } }
-#weather.w-snow { background-image: radial-gradient(circle, #fff 0 2px, transparent 2.6px), radial-gradient(circle, rgba(255,255,255,0.85) 0 1.4px, transparent 2px), radial-gradient(circle, rgba(255,255,255,0.7) 0 2.6px, transparent 3.2px); background-size: 60px 60px, 37px 41px, 97px 89px; background-position: 0 0, 13px 7px, 40px 20px; animation: snow 6s linear infinite; }
-@keyframes snow { to { background-position: 30px 60px, 0 82px, 60px 198px; } }
-#weather.w-sparkle { background-image: radial-gradient(circle, rgba(255,255,255,0.9) 0 1.5px, transparent 2px), radial-gradient(circle, rgba(255,240,180,0.8) 0 1.2px, transparent 1.8px); background-size: 83px 71px, 53px 97px; animation: sparkle 9s linear infinite; }
-@keyframes sparkle { to { background-position: 83px -71px, -53px -97px; } }
-#weather.w-fireflies { background-image: radial-gradient(circle, rgba(255,240,120,0.95) 0 2px, rgba(255,240,120,0.3) 3px, transparent 5px); background-size: 120px 140px; animation: sparkle 14s linear infinite, tw 1.6s ease-in-out infinite alternate; }
-#weather.w-stars, #weather.w-none { background: none; }
+#weather { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; overflow: hidden; contain: strict; }
+/* Hava efektleri ayrı bir katmanda yalnızca kaydırılarak (transform) hareket eder: haritanın yeniden çizilmesine yol açmaz,
+   kaydırırken yazıların kararıp kaybolması bu yüzden olmaz. Desen boyları döngü payının (120/240 px) katıdır, ek yeri görünmez. */
+#weather::before { content: ""; position: absolute; left: -120px; right: 0; top: -240px; height: calc(100% + 480px); will-change: transform; background-repeat: repeat; transform: translate3d(0, 0, 0); }
+#weather.w-stars::before, #weather.w-none::before { display: none; }
+#weather.w-rain::before { background-image: linear-gradient(100deg, transparent 0 48.5%, rgba(225, 240, 255, 0.32) 49.5% 50.5%, transparent 51.5%), linear-gradient(100deg, transparent 0 48.5%, rgba(225, 240, 255, 0.2) 49.5% 50.5%, transparent 51.5%); background-size: 60px 80px, 120px 120px; background-position: 0 0, 30px 40px; animation: wrain 1.3s linear infinite; }
+@keyframes wrain { to { transform: translate3d(0, 240px, 0); } }
+#weather.w-snow::before { background-image: radial-gradient(circle, #fff 0 2px, transparent 2.6px), radial-gradient(circle, rgba(255,255,255,0.8) 0 1.4px, transparent 2px), radial-gradient(circle, rgba(255,255,255,0.7) 0 2.6px, transparent 3.2px); background-size: 60px 60px, 40px 40px, 120px 120px; background-position: 0 0, 13px 7px, 40px 20px; animation: wsnow 12s linear infinite; }
+@keyframes wsnow { to { transform: translate3d(120px, 240px, 0); } }
+#weather.w-sparkle::before { background-image: radial-gradient(circle, rgba(255,255,255,0.9) 0 1.5px, transparent 2px), radial-gradient(circle, rgba(255,240,180,0.8) 0 1.2px, transparent 1.8px); background-size: 80px 80px, 40px 120px; animation: wsparkle 18s linear infinite; }
+@keyframes wsparkle { to { transform: translate3d(0, -240px, 0); } }
+#weather.w-fireflies::before { background-image: radial-gradient(circle, rgba(255,240,120,0.95) 0 2px, rgba(255,240,120,0.3) 3px, transparent 5px); background-size: 120px 120px; animation: wfly 20s linear infinite, tw 1.6s ease-in-out infinite alternate; }
+@keyframes wfly { to { transform: translate3d(120px, -240px, 0); } }
 .tw { animation: tw 1.8s ease-in-out infinite alternate; }
 @keyframes tw { from { opacity: 0.25; } to { opacity: 1; } }
 #mapSvg.part-night .glow { opacity: 0.9; r: 22px; }
@@ -550,6 +554,16 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--ce), 0 3px 6px rgba(20, 10, 60, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.14) !important;
 }
+#map > #wheelFab { position: absolute; }
+#map:not(.dev-on) #devBar { display: none !important; }
+#totalStars { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#map:not(.dev-on) > #wheelFab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+#pinBox { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(20, 10, 60, 0.55); }
+#pinBox .pin-card { width: min(300px, 86vw); background: var(--paper, #fff); border: 3px solid var(--ink); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 0 var(--ink); }
+#pinBox b { font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+#pinBox input { font: 800 26px var(--font-display, sans-serif); letter-spacing: 8px; text-align: center; padding: 8px; border: 3px solid var(--ink); border-radius: 14px; }
+#pinBox small { min-height: 1em; color: #e0245e; font-weight: 700; }
+#pinBox .pin-row { display: flex; gap: 8px; } #pinBox .pin-row .btn { flex: 1; }   /* 3B düğme kuralı relative yapıyordu: çark ekran dışına kayıyordu */
 /* renkler */
 .icon-btn, .btn.ghost, #devBar button { --c1: #6cc4ff; --c2: #2f8cf0; --c3: #1d5fc4; --ce: #17418f; }
 .btn.primary { --c1: #8ef06a; --c2: #3dcc3a; --c3: #1f9a2c; --ce: #136b1f; }
@@ -625,7 +639,7 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 #boardWrap > #catbar { flex: none; margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
-  #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
+  #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, #weather::before, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
 }
 </style>
 </head>
@@ -2295,7 +2309,7 @@ function zoneAt(y) { const l = levelAtY(y); return l < ZONE_FROM.kar ? 'orman' :
 // Gündüz/gece telefonun saatine göre; hava durumu güne göre (her gün aynı)
 function mapHour() { return typeof window.MAP_HOUR === 'number' ? window.MAP_HOUR : new Date().getHours(); }
 function dayPart() { const h = mapHour(); return h >= 20 || h < 6 ? 'night' : h >= 18 ? 'dusk' : h < 8 ? 'dawn' : 'day'; }
-function rainyToday() { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return typeof window.MAP_RAIN === 'boolean' ? window.MAP_RAIN : ((k * 2654435761) >>> 0) % 10 < 3; }
+function rainyToday() { const d = new Date(), k = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); return typeof window.MAP_RAIN === 'boolean' ? window.MAP_RAIN : ((k * 2654435761) >>> 0) % 10 < 2; }
 function snowTreeSvg(x, y, s) {
   let o = '<ellipse cx="' + (x + 5 * s) + '" cy="' + (y + 1) + '" rx="' + 17 * s + '" ry="' + 6 * s + '" fill="rgba(60,90,140,0.25)"/>' +
     '<rect x="' + (x - 3 * s) + '" y="' + (y - 13 * s) + '" width="' + 6 * s + '" height="' + 14 * s + '" rx="' + 2 * s + '" fill="#7a4d24"/>';
@@ -2362,7 +2376,7 @@ function renderMap() {
   // uzay: yıldızlar, gezegenler, en tepede halkalı dev gezegen
   for (let i = 0; i < 140; i++) {
     const y = rng() * (yU + 120), x = rng() * MAP_W, r = rng() < 0.15 ? 2.2 : 1.2;
-    o += '<circle class="tw" style="animation-delay:' + (rng() * 3).toFixed(2) + 's" cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r + '" fill="#fff"/>';
+    o += '<circle' + (dl => i % 10 ? '' : ' class="tw" style="animation-delay:' + dl + 's"')((rng() * 3).toFixed(2)) + ' cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="' + r + '" fill="#fff"/>';
   }
   o += '<g transform="translate(280 78)"><circle r="46" fill="#ffb86b" stroke="#2a1a5e" stroke-width="3"/><path d="M-44 -8 q44 14 88 0" stroke="#ff8a3c" stroke-width="7" fill="none"/><path d="M-40 14 q40 12 80 0" stroke="#ff8a3c" stroke-width="5" fill="none"/><ellipse rx="74" ry="15" fill="none" stroke="#ffe3a8" stroke-width="7" transform="rotate(-16)"/><ellipse rx="74" ry="15" fill="none" stroke="#2a1a5e" stroke-width="2" transform="rotate(-16)"/></g>';
   o += '<g transform="translate(60 120)"><circle r="16" fill="#7fd6ff" stroke="#2a1a5e" stroke-width="2.5"/><path d="M-10 -6 q6 -4 10 2 q4 6 10 2" stroke="#3fae49" stroke-width="5" fill="none" stroke-linecap="round"/></g>';
@@ -2584,7 +2598,7 @@ function renderMap() {
     o += '<defs><linearGradient id="tint" gradientUnits="userSpaceOnUse" x1="0" y1="' + (yTop - 200) + '" x2="0" y2="' + yTop + '"><stop offset="0" stop-color="' + tint[0] + '" stop-opacity="0"/><stop offset="1" stop-color="' + tint[0] + '" stop-opacity="' + tint[1] + '"/></linearGradient></defs>';
     o += '<rect y="' + (yTop - 200) + '" width="' + MAP_W + '" height="200" fill="url(#tint)" pointer-events="none"/>';
     o += '<rect y="' + yTop + '" width="' + MAP_W + '" height="' + (MAP_H - yTop) + '" fill="' + tint[0] + '" opacity="' + tint[1] + '" pointer-events="none"/>';
-    if (part === 'night') for (let i = 0; i < 160; i++) o += '<circle class="tw" style="animation-delay:' + (rng() * 3).toFixed(2) + 's" cx="' + (rng() * MAP_W).toFixed(0) + '" cy="' + (yTop + rng() * (MAP_H - yTop)).toFixed(0) + '" r="' + (rng() < 0.2 ? 1.8 : 1.1) + '" fill="#fff" opacity="0.8" pointer-events="none"/>';
+    if (part === 'night') for (let i = 0; i < 160; i++) o += '<circle' + (dl => i % 10 ? '' : ' class="tw" style="animation-delay:' + dl + 's"')((rng() * 3).toFixed(2)) + ' cx="' + (rng() * MAP_W).toFixed(0) + '" cy="' + (yTop + rng() * (MAP_H - yTop)).toFixed(0) + '" r="' + (rng() < 0.2 ? 1.8 : 1.1) + '" fill="#fff" opacity="0.8" pointer-events="none"/>';
   }
   // duraklar
   LEVELS.forEach((level, i) => {
@@ -4294,8 +4308,41 @@ function renderDevBar() {
   $('#devReset').textContent = rst ? 'Eski kaydı geri getir' : 'Sıfırla';
   $('#devReset').classList.toggle('on', rst);
 }
+// Gizli giriş: haritadaki yıldız sayısına 2 saniye içinde 5 kez dokununca şifre sorulur.
+// Not: şifre oyunun içinde durur; oyuncuların rastgele açmasını engeller ama gerçek bir güvenlik değildir.
+const DEV_PIN = '0911';
+function setDevVisible(on) {
+  $('#map').classList.toggle('dev-on', !!on);
+  updateWeather(); placeCoach();
+}
+function askDevPin() {
+  if ($('#pinBox')) return;
+  const box = document.createElement('div');
+  box.id = 'pinBox';
+  box.innerHTML = '<form class="pin-card"><b>Yönetici girişi</b><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Şifre" placeholder="Şifre"><small id="pinMsg"></small><div class="pin-row"><button type="button" class="btn ghost" id="pinNo">Vazgeç</button><button type="submit" class="btn primary">Aç</button></div></form>';
+  document.body.appendChild(box);
+  const close = () => box.remove();
+  box.querySelector('#pinNo').addEventListener('click', close);
+  box.addEventListener('click', ev => { if (ev.target === box) close(); });
+  box.querySelector('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const inp = box.querySelector('#pinIn');
+    if (inp.value === DEV_PIN) { close(); setDevVisible(true); meow(); }
+    else { inp.value = ''; box.querySelector('#pinMsg').textContent = 'Şifre yanlış'; buzz(80); inp.focus(); }
+  });
+  setTimeout(() => box.querySelector('#pinIn').focus(), 50);
+}
 function initDevBar() {
   renderDevBar();
+  // yönetici modu açık bırakıldıysa düğmeler görünür kalsın ki kapatılabilsin
+  setDevVisible(lsGet(ADMIN_KEY) !== null);
+  let taps = [];
+  $('#totalStars').addEventListener('click', () => {
+    const now = Date.now();
+    taps = taps.filter(t => now - t < 2000);
+    taps.push(now);
+    if (taps.length >= 5) { taps = []; if ($('#map').classList.contains('dev-on')) setDevVisible(false); else askDevPin(); }
+  });
   $('#devAdmin').addEventListener('click', () => {
     const backup = lsGet(ADMIN_KEY);
     if (backup === null) {
