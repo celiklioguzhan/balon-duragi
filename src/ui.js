@@ -834,17 +834,26 @@ function fxAdd(p) {
   fx.items.push(p);
   if (!fx.running) { fx.running = true; fx.last = performance.now(); requestAnimationFrame(fxTick); }
 }
+/** Tahtanın gerçek şekli (boşluk hücreleri hariç): efektler bunun dışına taşmaz. */
+function fxShape() {
+  if (fx.shapeOf === game && fx.shapeCell === cell && fx.shape) return fx.shape;
+  const path = new Path2D();
+  if (game) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!isVoid(game.grid[r][c])) path.rect(c * cell - 0.5, r * cell - 0.5, cell + 1, cell + 1);
+  fx.shape = path; fx.shapeOf = game; fx.shapeCell = cell;
+  return path;
+}
 function fxTick(now) {
   const dt = Math.min(40, now - fx.last) / 1000, ctx = fx.ctx;
   fx.last = now;
   ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
   ctx.clearRect(0, 0, cell * COLS, cell * ROWS);
-  fx.items = fx.items.filter(p => {
-    p.t += dt;
-    if (p.t >= p.life) return false;
-    p.draw(ctx, p, p.t / p.life, dt);
-    return true;
-  });
+  fx.items = fx.items.filter(p => { p.t += dt; return p.t < p.life; });
+  // önce şekle kırpılan efektler (şimşek, parça, parlama), sonra serbest yazılar (+puan, kombo)
+  ctx.save();
+  if (game) ctx.clip(fxShape());
+  for (const p of fx.items) if (!p.free) p.draw(ctx, p, p.t / p.life, dt);
+  ctx.restore();
+  for (const p of fx.items) if (p.free) p.draw(ctx, p, p.t / p.life, dt);
   if (fx.items.length) requestAnimationFrame(fxTick); else fx.running = false;
 }
 function center(r, c) { return { x: (c + 0.5) * cell, y: (r + 0.5) * cell }; }
@@ -870,7 +879,7 @@ function fxBeam(r, c, horizontal) {
   const o = center(r, c);
   fxAdd({ life: 0.38, draw(ctx, p, k) {
     const grow = Math.min(1, k * 3.2), thick = cell * 0.62 * (1 - k);
-    ctx.save(); ctx.globalAlpha = 1 - k * k; ctx.shadowColor = '#ffcf3f'; ctx.shadowBlur = 18; ctx.fillStyle = '#fff6cf';
+    ctx.save(); ctx.globalAlpha = 0.8 * (1 - k * k); ctx.shadowColor = '#ffcf3f'; ctx.shadowBlur = 10; ctx.fillStyle = '#fff6cf';
     if (horizontal) { const half = cell * COLS * grow; ctx.fillRect(o.x - half, o.y - thick / 2, half * 2, thick); }
     else { const half = cell * ROWS * grow; ctx.fillRect(o.x - thick / 2, o.y - half, thick, half * 2); }
     ctx.restore();
@@ -889,7 +898,7 @@ function fxZap(from, to, color) {
 function fxLightning(r, c, horizontal) {
   const o = center(r, c), len = horizontal ? cell * COLS : cell * ROWS, n = (horizontal ? COLS : ROWS) * 2;
   fxAdd({ life: 0.85, draw(ctx, p, k) {
-    ctx.save(); ctx.globalAlpha = 1 - k * k * k; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = '#ffe94d'; ctx.shadowBlur = 22;
+    ctx.save(); ctx.globalAlpha = 0.85 * (1 - k * k); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = '#ffe94d'; ctx.shadowBlur = 10;
     for (let pass = 0; pass < 3; pass++) {
       ctx.strokeStyle = pass === 2 ? '#ffffff' : '#ffe94d';
       ctx.lineWidth = pass === 2 ? 3 : 9 - pass * 3;
@@ -905,8 +914,9 @@ function fxLightning(r, c, horizontal) {
   } });
   for (let i = 0; i < (horizontal ? COLS : ROWS); i++) {
     const q = horizontal ? center(r, i) : center(i, c);
-    for (let j = 0; j < 5; j++) {
-      const ang = Math.random() * Math.PI * 2, sp = cell * (2 + Math.random() * 4);
+    if (isVoid(game && (horizontal ? game.grid[r][i] : game.grid[i][c]))) continue;
+    for (let j = 0; j < 3; j++) {
+      const ang = Math.random() * Math.PI * 2, sp = cell * (2 + Math.random() * 3);
       fxAdd({ x: q.x, y: q.y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, rot: 0, vr: 0, size: cell * 0.1, color: j % 2 ? '#ffffff' : '#ffe94d', life: 0.5 + Math.random() * 0.5, draw: drawShard });
     }
   }
@@ -929,12 +939,12 @@ function fxDebris(r, c) {
 }
 /** Bütün tahtada kısa bir parlama. */
 function fxFlash(color, life) {
-  fxAdd({ life, draw(ctx, p, k) { ctx.save(); ctx.globalAlpha = 0.55 * (1 - k); ctx.fillStyle = color; ctx.fillRect(0, 0, cell * COLS, cell * ROWS); ctx.restore(); } });
+  fxAdd({ life, draw(ctx, p, k) { ctx.save(); ctx.globalAlpha = 0.16 * (1 - k); ctx.fillStyle = color; ctx.fillRect(0, 0, cell * COLS, cell * ROWS); ctx.restore(); } });
 }
 /** Yukarı süzülen kalın yazı (kombo, zıplama sayısı, Zzz, kalp). */
 function fxText(r, c, text, color, size, life) {
   const o = center(r, c);
-  fxAdd({ life: life || 0.8, draw(ctx, p, k) {
+  fxAdd({ free: true, life: life || 0.8, draw(ctx, p, k) {
     const pop = k < 0.2 ? 0.5 + k * 3 : 1.1 - Math.min(0.1, (k - 0.2) * 0.4);
     ctx.save(); ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
     ctx.font = '800 ' + Math.round(size * pop) + 'px "Baloo 2", "Trebuchet MS", sans-serif';
@@ -1046,14 +1056,14 @@ function fall(el, r, c, delay) {
     frames[frames.length - 1].opacity = 1;
     place(el, r, c);
     el.animate(frames, { duration: dur, delay: delay || 0, easing: 'cubic-bezier(0.45, 0, 0.85, 0.65)', fill: 'backwards' });
-    setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
+    setTimeout(() => flash(el, 'land', 260), dur + (delay || 0) - 20);
     return dur + (delay || 0);
   }
   el.style.transitionDuration = dur + 'ms';
   el.style.transitionTimingFunction = dist ? 'cubic-bezier(0.45, 0, 0.85, 0.65)' : '';
   el.style.transitionDelay = (delay || 0) + 'ms';
   place(el, r, c);
-  if (dist) setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
+  if (dist) setTimeout(() => flash(el, 'land', 260), dur + (delay || 0) - 20);
   return dur + (delay || 0);
 }
 function resetMotion(el) { el.style.transitionDuration = ''; el.style.transitionTimingFunction = ''; el.style.transitionDelay = ''; }
