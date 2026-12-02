@@ -336,7 +336,7 @@ function openShop() {
     row.className = 'shop-row';
     row.innerHTML = '<span class="pix" style="background-image:' + catBg(key, false) + (open ? '' : ';filter:grayscale(1);opacity:.5') + '"></span><div><b>' + cat.name + (open ? ' · x' + save.cats[key] : '') + '</b><small><i class="cat-title">' + cat.title + '</i>' + (open ? cat.info : (cat.demoAt + 1) + '. durakta tanışırsın: ilk deneme bedava, bir tane de hediye.') + '</small></div>' +
       (open ? '<button class="btn goldb"' + (save.diamonds < cat.price ? ' disabled' : '') + '><span class="gem"></span>' + cat.price + '</button>' : '');
-    if (open && save.diamonds < cat.price) row.querySelector('small').textContent += ' ' + (cat.price - save.diamonds) + ' elmas daha lazım.';
+    if (open && save.diamonds < cat.price) row.querySelector('small').append(' ' + (cat.price - save.diamonds) + ' elmas daha lazım.');   // textContent başlığı siliyordu
     if (open) row.querySelector('button').addEventListener('click', () => {
       if (save.diamonds < cat.price) return;
       save.diamonds -= cat.price; save.cats[key]++; storeSave();
@@ -1046,14 +1046,14 @@ function fall(el, r, c, delay) {
     frames[frames.length - 1].opacity = 1;
     place(el, r, c);
     el.animate(frames, { duration: dur, delay: delay || 0, easing: 'cubic-bezier(0.45, 0, 0.85, 0.65)', fill: 'backwards' });
-    setTimeout(() => flash(el, 'land', 230), dur + (delay || 0) - 20);
+    setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
     return dur + (delay || 0);
   }
   el.style.transitionDuration = dur + 'ms';
   el.style.transitionTimingFunction = dist ? 'cubic-bezier(0.45, 0, 0.85, 0.65)' : '';
   el.style.transitionDelay = (delay || 0) + 'ms';
   place(el, r, c);
-  if (dist) setTimeout(() => flash(el, 'land', 230), dur + (delay || 0) - 20);
+  if (dist) setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
   return dur + (delay || 0);
 }
 function resetMotion(el) { el.style.transitionDuration = ''; el.style.transitionTimingFunction = ''; el.style.transitionDelay = ''; }

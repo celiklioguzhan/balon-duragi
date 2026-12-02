@@ -637,10 +637,73 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 /* tahta grubu üstte, kediler tahtanın hemen altında; boşluk en alta gider */
 #boardWrap { justify-content: flex-start !important; }
 #boardWrap > #catbar { flex: none; margin-top: 4px; }
+/* ================= Görünüm 2: şeker cam düğmeler, çerçeveli pencereler, yaylı hareketler =================
+   Renkler pastelden doygun şeker tonlarına çekildi; her düğmenin üstünde cam parıltısı, altında kalın kenar var.
+   Ana düğme (yeşil) ara ara parlar: ekranda dikkat çeken tek hareket o. */
+.btn.primary { --c1: #7dff8a; --c2: #22d14a; --c3: #0c9a35; --ce: #075c22; }
+.btn.goldb, #wheelFab, .pill { --c1: #fff07a; --c2: #ffbe1a; --c3: #ff8a00; --ce: #a34700; }
+.icon-btn, .btn.ghost, #devBar button { --c1: #6fd0ff; --c2: #1f8bff; --c3: #1259d6; --ce: #0b3488; }
+.combo { --c1: #d29bff; --c2: #9046ff; --c3: #6017e0; --ce: #3a0c9a; }
+.btn:disabled, .btn:disabled:active { --c1: #d9d3f2; --c2: #aea4da; --c3: #8d82c2; --ce: #5c528f; filter: none !important; opacity: 1 !important; color: #fff !important; text-shadow: 0 2px 0 var(--ce) !important; }
+.btn, .icon-btn { isolation: isolate; overflow: hidden; }
+.btn {
+  color: #fff !important; border-width: 3px !important;
+  text-shadow: 0 2px 0 var(--ce), 1px 1px 0 var(--ce), -1px 1px 0 var(--ce), 1px -1px 0 var(--ce), -1px -1px 0 var(--ce) !important;
+  box-shadow: 0 6px 0 var(--ce), 0 6px 0 2.5px var(--ink), 0 12px 18px rgba(20, 8, 70, 0.35), inset 0 -5px 0 rgba(0, 0, 0, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.7) !important;
+  transition: transform 0.12s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.12s !important;
+}
+.btn.goldb { color: #fff !important; }
+.btn small { opacity: 0.95 !important; font-weight: 800; letter-spacing: 0.1px; }
+/* cam parıltısı: düğmenin üst yarısında yumuşak beyaz kapsül */
+.btn::before, .icon-btn::before { content: ""; position: absolute; z-index: -1; left: 7px; right: 7px; top: 3px; height: 44%; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.08)); pointer-events: none; }
+.icon-btn::before { left: 18%; right: 18%; top: 8%; }
+.btn:not(:disabled):active, .icon-btn:active { transform: translateY(5px) scale(0.97) !important; box-shadow: 0 1px 0 var(--ce), 0 1px 0 2.5px var(--ink), 0 3px 6px rgba(20, 8, 70, 0.3), inset 0 -3px 0 rgba(0, 0, 0, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.7) !important; }
+/* ana düğmede ara ara geçen ışık */
+.btn.primary::after { content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent); transform: translateX(-160%) skewX(-18deg); animation: shine 3.6s ease-in-out 1s infinite; pointer-events: none; }
+@keyframes shine { 0%, 62% { transform: translateX(-160%) skewX(-18deg); } 86%, 100% { transform: translateX(420%) skewX(-18deg); } }
+
+/* pencereler: çivit kontur, mor iç çerçeve, açık lila zemin */
+.overlay { background: radial-gradient(120% 80% at 50% 40%, rgba(60, 30, 140, 0.55), rgba(14, 6, 46, 0.82)) !important; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.overlay.on { animation: ovIn 0.22s ease-out; }
+@keyframes ovIn { from { opacity: 0; } }
+.card {
+  background: linear-gradient(180deg, #ffffff 0%, #f4efff 100%) !important; border: 4px solid var(--ink) !important; border-radius: 30px !important;
+  box-shadow: inset 0 0 0 5px #8d5bff, inset 0 0 0 8px #ffffff, 0 10px 0 var(--ink), 0 28px 50px rgba(8, 2, 40, 0.55) !important;
+  padding: 26px 20px 24px !important;
+  animation: cardIn 0.5s cubic-bezier(0.18, 1.45, 0.4, 1) !important;
+}
+@keyframes cardIn { 0% { transform: translateY(46px) scale(0.7); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
+.card h2 { color: var(--ink); letter-spacing: -0.3px; text-shadow: 0 3px 0 #d9cbff; }
+.card .actions .btn { animation: btnIn 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.card .actions .btn:nth-child(1) { animation-delay: 0.16s; } .card .actions .btn:nth-child(2) { animation-delay: 0.23s; }
+.card .actions .btn:nth-child(3) { animation-delay: 0.30s; } .card .actions .btn:nth-child(4) { animation-delay: 0.37s; }
+@keyframes btnIn { from { transform: translateY(18px) scale(0.85); opacity: 0; } }
+.close { background: linear-gradient(180deg, #ff8fc0, #ff3d8b 55%, #d91466) !important; color: #fff !important; border: 3px solid var(--ink) !important; box-shadow: 0 4px 0 #8a0b40, 0 4px 0 2.5px var(--ink), inset 0 2px 0 rgba(255,255,255,0.6) !important; text-shadow: 0 2px 0 #8a0b40; font-size: 22px !important; top: 12px !important; right: 12px !important; z-index: 2; transition: transform 0.12s; }
+.close:active { transform: translateY(3px) scale(0.94); }
+.glyph { background: radial-gradient(circle at 35% 28%, #fff7b0, #ffd21a 50%, #ff9d00) !important; box-shadow: 0 5px 0 var(--ink), 0 0 0 6px rgba(255, 210, 26, 0.25) !important; animation: glyphIn 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 0.08s backwards; }
+@keyframes glyphIn { from { transform: scale(0) rotate(-120deg); } }
+.big-stars span { animation: starIn 0.55s cubic-bezier(0.2, 1.9, 0.4, 1) backwards !important; filter: drop-shadow(0 0 8px rgba(255, 214, 60, 0.85)); }
+@keyframes starIn { 0% { transform: scale(0) rotate(-90deg); opacity: 0; } 60% { transform: scale(1.35) rotate(10deg); opacity: 1; } 100% { transform: none; } }
+.big-stars i { filter: none; }
+.shop-row { background: #fff !important; border-width: 3px !important; border-radius: 18px !important; box-shadow: 0 4px 0 #cbb8ff !important; }
+.shop-row .cat-title { display: block !important; }
+
+/* ekran geçişi: hafif büyüyerek belirir */
+.screen.on { animation: scrIn 0.32s cubic-bezier(0.2, 1, 0.4, 1); }
+@keyframes scrIn { from { opacity: 0; transform: scale(0.97); } }
+
+/* balon hareketleri: yer değiştirmede yaylı oturuş, patlarken parlayıp dönerek kaybolma, düşüşte daha belirgin ezilme */
+.tile { transition: transform 0.2s cubic-bezier(0.34, 1.5, 0.55, 1); }
+.tile.pop .inner { animation: popOut 0.23s cubic-bezier(0.3, 0, 0.6, 1) forwards !important; }
+@keyframes popOut { 0% { transform: scale(1); } 30% { transform: scale(1.4) rotate(-8deg); filter: brightness(1.8) saturate(1.3); opacity: 1; } 100% { transform: scale(0.05) rotate(40deg); filter: brightness(2.2); opacity: 0; } }
+@keyframes land { 0% { transform: translateY(8%) scale(1.18, 0.78); } 45% { transform: translateY(-4%) scale(0.93, 1.08); } 75% { transform: translateY(1%) scale(1.03, 0.97); } }
+.tile.land .inner { animation: land 0.32s ease-out !important; }
+@keyframes born { 0% { transform: scale(0) rotate(-140deg); filter: brightness(2.5); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, #weather::before, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
 }
+@media (prefers-reduced-motion: reduce) { .btn.primary::after, .overlay.on, .card, .card .actions .btn, .glyph, .screen.on { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2241,7 +2304,7 @@ function openShop() {
     row.className = 'shop-row';
     row.innerHTML = '<span class="pix" style="background-image:' + catBg(key, false) + (open ? '' : ';filter:grayscale(1);opacity:.5') + '"></span><div><b>' + cat.name + (open ? ' · x' + save.cats[key] : '') + '</b><small><i class="cat-title">' + cat.title + '</i>' + (open ? cat.info : (cat.demoAt + 1) + '. durakta tanışırsın: ilk deneme bedava, bir tane de hediye.') + '</small></div>' +
       (open ? '<button class="btn goldb"' + (save.diamonds < cat.price ? ' disabled' : '') + '><span class="gem"></span>' + cat.price + '</button>' : '');
-    if (open && save.diamonds < cat.price) row.querySelector('small').textContent += ' ' + (cat.price - save.diamonds) + ' elmas daha lazım.';
+    if (open && save.diamonds < cat.price) row.querySelector('small').append(' ' + (cat.price - save.diamonds) + ' elmas daha lazım.');   // textContent başlığı siliyordu
     if (open) row.querySelector('button').addEventListener('click', () => {
       if (save.diamonds < cat.price) return;
       save.diamonds -= cat.price; save.cats[key]++; storeSave();
@@ -2951,14 +3014,14 @@ function fall(el, r, c, delay) {
     frames[frames.length - 1].opacity = 1;
     place(el, r, c);
     el.animate(frames, { duration: dur, delay: delay || 0, easing: 'cubic-bezier(0.45, 0, 0.85, 0.65)', fill: 'backwards' });
-    setTimeout(() => flash(el, 'land', 230), dur + (delay || 0) - 20);
+    setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
     return dur + (delay || 0);
   }
   el.style.transitionDuration = dur + 'ms';
   el.style.transitionTimingFunction = dist ? 'cubic-bezier(0.45, 0, 0.85, 0.65)' : '';
   el.style.transitionDelay = (delay || 0) + 'ms';
   place(el, r, c);
-  if (dist) setTimeout(() => flash(el, 'land', 230), dur + (delay || 0) - 20);
+  if (dist) setTimeout(() => flash(el, 'land', 330), dur + (delay || 0) - 20);
   return dur + (delay || 0);
 }
 function resetMotion(el) { el.style.transitionDuration = ''; el.style.transitionTimingFunction = ''; el.style.transitionDelay = ''; }
