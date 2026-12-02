@@ -73,13 +73,30 @@ function learnCard(key, cells) {
       : '<span class="' + tileClass({ kind: L.icon, color: -1 }) + '"></span>';
     const card = document.createElement('div');
     card.id = 'learn';
-    card.innerHTML = '<div class="lc"><div class="lc-ic" style="--cell:46px">' + icon + '</div><div><b>' + L.title + '</b><p>' + L.text + '</p></div></div><button class="btn primary">Anladım</button>';
+    card.innerHTML = '<div class="lc"><div class="lc-ic" style="--cell:46px">' + icon + '</div><div class="lc-tx"><div class="lc-h"><b>' + L.title + '</b><button class="btn primary">Anladım</button></div><p>' + L.text + '</p></div></div>';
     const low = cells.length && cells.reduce((a, q) => a + q[0], 0) / cells.length > (ROWS - 1) / 2;
     card.classList.toggle('top', low);
     $('#boardWrap').appendChild(card);
+    placeLearn(card);
     beep(880, 0.12, 'triangle', 0.08, 1.3);
     card.querySelector('button').addEventListener('click', () => { card.remove(); spots.forEach(s => s.remove()); res(); });
   });
+}
+/** Bilgi kartı balonların üstünü kapatmasın: tahtanın altındaki boşluğa, sığmazsa üstündeki alana konur.
+ *  İkisine de sığmazsa eski davranış: işaretli balonların öbür yarısına. */
+function placeLearn(card) {
+  try {
+    const wrap = $('#boardWrap').getBoundingClientRect(), b = board.getBoundingClientRect();
+    // altta: kedi düğmeleri ve boşluk; üstte: başlık, hedefler, puan çubuğu (oyun durduğu için örtülebilir)
+    const below = window.innerHeight - b.bottom - 6, above = b.top - 4;
+    for (const tight of [false, true]) {
+      card.classList.toggle('tight', tight);
+      const h = card.offsetHeight;
+      if (below >= h) { card.style.top = (b.bottom - wrap.top + 4) + 'px'; card.style.bottom = 'auto'; return; }
+      if (above >= h) { card.style.top = (b.top - wrap.top - h - 4) + 'px'; card.style.bottom = 'auto'; return; }
+    }
+    card.classList.remove('tight');
+  } catch (e) { /* yer ölçülemezse varsayılan konum */ }
 }
 /** Bölümde ilk kez görülen engel ya da hedef varsa Misket anlatır. */
 function newTip() {
@@ -449,6 +466,59 @@ function updateWeather() {
   w.style.height = sc.clientHeight + 'px';
   if (w.dataset.kind !== kind) { w.dataset.kind = kind; w.className = 'w-' + kind; }
 }
+/** Haritanın hareketsiz kısmı (zemin, ağaçlar, yol, süsler) birkaç resim parçasına çevrilir; canlı SVG'de yalnızca
+ *  duraklar, işaret kedisi ve okul kalır. Telefon kaydırırken dev bir SVG'yi yeniden çizmek yerine hazır resimleri kaydırır:
+ *  kaydırma akıcı olur, yazılar kararıp kaybolmaz. Resim yapılamazsa harita eskisi gibi tek SVG olarak kalır. */
+const MAP_CHUNK = 1200;
+let mapRasterKey = '', mapRasterUrls = [];
+function mapCss(used) {
+  // SVG resmi sayfanın stil dosyasını görmez: haritada kullanılan sınıfların kuralları resme gömülür
+  const root = getComputedStyle(document.documentElement), out = ['*{animation:none!important;transition:none!important}'];
+  for (const sh of document.styleSheets) {
+    let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+    for (const r of rules) {
+      if (!r.selectorText) continue;
+      const cls = r.selectorText.match(/\.[\w-]+/g);
+      if (!cls || !cls.some(c => used.has(c.slice(1)))) continue;
+      out.push(r.cssText.replace(/#mapSvg/g, 'svg').replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g, (m, v) => root.getPropertyValue(v).trim() || m));
+    }
+  }
+  return out.join('\n');
+}
+function rasterizeMap(svg, key) {
+  const scroll = $('#mapScroll');
+  if (!scroll || typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return;
+  let layer = $('#mapRaster');
+  try {
+    const keep = el => el.tagName === 'defs' || (el.classList && el.classList.contains('node')) || el.id === 'marker' || el.id === 'school';
+    const stat = [...svg.children].filter(el => !keep(el));
+    if (mapRasterKey !== key || !layer) {
+      const body = stat.map(el => el.outerHTML).join(''), defs = [...svg.querySelectorAll(':scope > defs')].map(d => d.outerHTML).join('');
+      const used = new Set();
+      for (const el of stat) for (const e of [el, ...el.querySelectorAll('[class]')]) if (e.classList) e.classList.forEach(c => used.add(c));
+      used.add('part-' + dayPart());
+      const css = '<style><![CDATA[' + mapCss(used).replace(/\]\]>/g, '') + ']]></style>';
+      mapRasterUrls.forEach(u => URL.revokeObjectURL(u));
+      mapRasterUrls = [];
+      if (!layer) { layer = document.createElement('div'); layer.id = 'mapRaster'; layer.setAttribute('aria-hidden', 'true'); layer.style.aspectRatio = MAP_W + ' / ' + MAP_H; scroll.insertBefore(layer, scroll.firstChild); }
+      layer.innerHTML = '';
+      for (let y = 0; y < MAP_H; y += MAP_CHUNK) {
+        const h = Math.min(MAP_CHUNK, MAP_H - y);
+        const doc = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="part-' + dayPart() + '" viewBox="0 ' + y + ' ' + MAP_W + ' ' + h + '" width="' + MAP_W * 2 + '" height="' + h * 2 + '" preserveAspectRatio="none">' + css + defs + body + '</svg>';
+        const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
+        mapRasterUrls.push(url);
+        const img = new Image();
+        img.decoding = 'async'; img.alt = ''; img.draggable = false;
+        img.style.top = (y / MAP_H * 100) + '%'; img.style.height = (h / MAP_H * 100) + '%';
+        img.src = url;
+        layer.appendChild(img);
+      }
+      mapRasterKey = key;
+    }
+    stat.forEach(el => el.remove());
+    svg.classList.add('rastered');
+  } catch (e) { /* olmazsa tam SVG kalır */ if (layer) layer.remove(); mapRasterKey = ''; }
+}
 function renderMap() {
   const svg = $('#mapSvg');
   const d = buildRoad();
@@ -735,6 +805,7 @@ function renderMap() {
     plate.setAttribute('x', px.toFixed(1)); plate.setAttribute('y', py.toFixed(1)); plate.setAttribute('width', w.toFixed(1));
     text.setAttribute('x', (px + 12).toFixed(1)); text.setAttribute('y', (py + 19).toFixed(1));
   });
+  rasterizeMap(svg, reached + '|' + part);
   marker = svg.querySelector('#marker');
   setMarker(samples[reached]);
   svg.querySelectorAll('.node').forEach(n => {
@@ -2385,6 +2456,7 @@ function tutFinish() {
   card.id = 'learn';
   card.innerHTML = '<div class="lc"><div class="lc-ic" style="--cell:46px"><span class="inner sp rainbow"></span></div><div><b>Okulu bitirdin!</b><p>Artık bütün özel taşları biliyorsun.' + (first ? ' Hediye: ' + TUTOR_GIFT + ' elmas!' : '') + ' Sandık, buz, kor gibi şeyler ilk çıktıklarında ayrıca anlatılacak.</p></div></div><button class="btn primary">1. durağa git</button>';
   $('#boardWrap').appendChild(card);
+  placeLearn(card);
   say('Aferin! Okul bitti, yola çıkalım', true, null, true);
   card.querySelector('button').addEventListener('click', () => { card.remove(); busy = false; showMap(0); openLevel(0); });
 }

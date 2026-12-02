@@ -63,7 +63,10 @@ button:focus-visible, .node:focus-visible { outline: 3px solid var(--accent); ou
 .count.star { color: var(--gold); }
 .count.coin::before { content: ""; display: inline-block; width: 13px; height: 13px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: radial-gradient(circle at 35% 30%, #fff3b8, var(--gold) 55%, #c98f00); }
 #mapScroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: #49bd50; -webkit-overflow-scrolling: touch; }
-#mapSvg { display: block; width: 100%; height: auto; }
+#mapSvg { display: block; width: 100%; height: auto; position: relative; z-index: 1; }
+#mapScroll { position: relative; }
+#mapRaster { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: var(--map-ar, 360 / 9220); pointer-events: none; }
+#mapRaster img { position: absolute; left: 0; width: 100%; display: block; user-select: none; -webkit-user-select: none; }
 .node { cursor: pointer; }
 .node.locked { cursor: default; }
 .n-top, .n-side { stroke: var(--ink); stroke-width: 3; }
@@ -703,6 +706,21 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 .catbtn .pix { background-size: contain !important; }
 .catbtn { padding: 5px !important; }
 #boardWrap > #catbar { margin-top: 12px !important; }
+/* bilgi kartı: daha kısa; tahtanın altına ya da üstüne sığsın diye */
+#learn { padding: 9px 11px !important; gap: 7px !important; }
+#learn .lc { gap: 10px !important; align-items: center !important; }
+#learn .lc-ic { width: 38px !important; height: 38px !important; --cell: 38px !important; }
+#learn b { font-size: 17px !important; }
+#learn p { font-size: 13px !important; line-height: 1.25 !important; margin-top: 1px !important; }
+#learn .btn { padding: 5px !important; font-size: 16px !important; }
+#learn .lc { align-items: flex-start !important; }
+#learn .lc-tx { flex: 1; min-width: 0; }
+#learn .lc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+#learn.tight { padding: 7px 9px !important; }
+#learn.tight .lc-ic { width: 30px !important; height: 30px !important; }
+#learn.tight p { font-size: 12px !important; line-height: 1.18 !important; }
+#learn.tight .lc-h { margin-bottom: 9px; } #learn.tight b { font-size: 16px !important; }
+#learn .lc-h .btn { flex: none; align-self: center; padding: 4px 14px !important; font-size: 15px !important; border-radius: 999px !important; }
 /* konuşma balonunun ucu: temiz bir üçgen; balonun çizgisini kapatır, çentik kalmaz */
 #msg::before { left: -12px !important; top: 50% !important; bottom: auto !important; width: 15px !important; height: 24px !important; border: 0 !important; transform: translateY(-50%) !important;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 24'%3E%3Cpath d='M15 1.5 L2 12 L15 22.5Z' fill='%23fff'/%3E%3Cpath d='M12.6 1.2 L1.6 12 L12.6 22.8' fill='none' stroke='%232a1a5e' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100% !important; }
