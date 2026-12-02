@@ -313,6 +313,7 @@ function doSpin() {
       text = sl.dia >= 30 ? 'Büyük ikramiye! ' + sl.dia + ' elmas' : sl.dia + ' elmas kazandın';
     }
     storeSave();
+    track('cark_cevirdi', { sonuc: sl.cat ? 'kedi' : 'elmas', elmas: sl.cat ? 0 : sl.dia });
     [523, 659, 784].forEach((f, k) => setTimeout(() => beep(f, 0.22, 'triangle', 0.12, 1), k * 110));
     if (!sl.cat && sl.dia >= 30) setTimeout(() => meow(), 400);
     $('#wheelResult').textContent = text;
@@ -339,6 +340,7 @@ function openShop() {
     if (open) row.querySelector('button').addEventListener('click', () => {
       if (save.diamonds < cat.price) return;
       save.diamonds -= cat.price; save.cats[key]++; storeSave();
+      track('kedi_satin_aldi', { kedi: key, fiyat: cat.price, oyun_icinde: game ? 'evet' : 'hayir', ulasilan_durak: unlocked() + 1 });
       meow();
       openShop(); renderCounts();
       if (game) renderCatBar();
@@ -1174,6 +1176,7 @@ async function startLevel(i, hard, testLv, setup) {
   levelIndex = i; hardMode = !!hard; testMode = !!testLv && !setup;
   game = createGame(testLv || (hard ? hardOf(LEVELS[i]) : LEVELS[i]));
   if (setup) setup(game);
+  if (!setup && !testMode) trackLevelStart(i, hardMode);
   els.forEach(el => el.remove());
   els.clear();
   fx.items = [];
@@ -1576,6 +1579,7 @@ async function runCat(kind, r, c) {
   busy = true; aim = null;
   board.querySelectorAll('.pick').forEach(el => el.classList.remove('pick'));
   if (isDemo) { save.demo[kind] = true; demo = null; } else save.cats[kind]--;
+  track('kedi_kullandi', { kedi: kind, ilk_deneme: isDemo ? 'evet' : 'hayir', durak: levelIndex + 1, kalan_hamle: game ? game.moves | 0 : 0 });
   storeSave();
   renderCatBar();
   setSelected(null);
@@ -2111,6 +2115,8 @@ function buyExtraMoves() {
   save.spent = (save.spent || 0) + cost;
   storeSave();
   extraBuys++;
+  track('ek_hamle_aldi', { durak: levelIndex + 1, kacinci: extraBuys, maliyet: cost });
+  trackLevelResume();
   game.lost = false;
   game.moves += EXTRA_MOVES;
   $('#end').classList.remove('on');
@@ -2160,6 +2166,7 @@ function finish() {
   } else {
     beep(220, 0.5, 'sawtooth', 0.1, 0.4);
   }
+  trackLevelEnd(won, stars, { elmas: gain, ilk_kez: firstWin ? 'evet' : 'hayir', ek_hamle_alimi: extraBuys, en_yuksek_kombo: playBest | 0, doomies_teklif: won && !hardMode && !save.gold[i] ? 'evet' : 'hayir' });
   $('#endMedal').innerHTML = won && hardMode ? '<div class="medal">ALTIN</div>' : '';
   $('#endTitle').textContent = !won ? (hardMode ? 'Doomie kazandı' : 'Hamle bitti') : hardMode ? 'Doomie yenildi' : last ? 'Yol tamamlandı' : LEVELS[i].name + ' tamam';
   $('#endStars').innerHTML = won && !hardMode ? starSpans(stars, 3) : '';
@@ -2292,6 +2299,7 @@ function tutSetup(g) { const st = TUTOR[tutor.step]; g.grid = tutBuild(st); g.mo
 function tutLevel() { return { name: "Misket'in Okulu", glyph: '🎓', sign: '', planet: '', colors: 5, moves: 999, layout: null, noGift: true, goals: [{ type: 'color', color: 0, n: 9999 }] }; }
 function startTutorial() {
   tutor = { step: 0 };
+  track('egitim_basladi');
   document.body.classList.add('tutor');
   $('#level').classList.remove('on');
   $('#tutSkip').hidden = false;
@@ -2338,6 +2346,7 @@ async function tutAfter() {
     if (!found) { await tutLoad(tutor.step); return; }   // olmadıysa aynı adım yeniden
   }
   tutor.step++;
+  track('egitim_adim', { adim: tutor.step });
   if (tutor.step >= TUTOR.length) { tutFinish(); return; }
   if (TUTOR[tutor.step].fixed) { await wait(450); if (tutor) await tutLoad(tutor.step); } else { busy = false; tutShow(); }
 }
@@ -2356,6 +2365,7 @@ async function tutLoad(step) {
 function tutFinish() {
   $('#tutSkip').hidden = true;
   const first = !save.tutorPaid;
+  track('egitim_bitti', { ilk_kez: first ? 'evet' : 'hayir' });
   save.tutor = true;
   for (const k of ['rocket', 'bomb', 'rainbow']) save.seen[k] = true;
   if (first) { save.tutorPaid = true; save.diamonds += TUTOR_GIFT; }
@@ -2436,6 +2446,8 @@ function initDevBar() {
 function start(data) {
   loadSave();
   if (data && data.save && Array.isArray(data.save.stars) && data.save.stars.length === LEVELS.length && data.save.cats) save = data.save;
+  trackInit();
+  trackProgress();
   $('#muteBtn').textContent = save.muted ? '×' : '♪';
   buildCats();
   showMap();
@@ -2454,14 +2466,14 @@ function start(data) {
   $('#shop').addEventListener('click', ev => { if (ev.target.id === 'shop') $('#shop').classList.remove('on'); });
   // yönetici modu ve sıfırlama (şimdilik herkese açık geliştirici düğmeleri)
   initDevBar();
-  $('#tutSkip').addEventListener('click', () => { if (busy) return; save.tutor = true; storeSave(); showMap(0); openLevel(0); });
+  $('#tutSkip').addEventListener('click', () => { if (busy) return; track('egitim_gecildi', { adim: tutor ? tutor.step + 1 : 0, nasil: 'gec_dugmesi' }); save.tutor = true; storeSave(); showMap(0); openLevel(0); });
   $('#mapScroll').addEventListener('scroll', () => { if (!weatherRaf) weatherRaf = requestAnimationFrame(() => { weatherRaf = 0; updateWeather(); }); }, { passive: true });
   addEventListener('resize', () => { updateWeather(); placeCoach(); });
   board.addEventListener('pointerdown', onDown);
   board.addEventListener('pointermove', onMove);
   board.addEventListener('pointerup', onUp);
   board.addEventListener('pointercancel', () => { drag = null; });
-  $('#backBtn').addEventListener('click', () => (testMode ? openEditor() : showMap(levelIndex)));
+  $('#backBtn').addEventListener('click', () => { if (testMode) { openEditor(); return; } if (tutor) track('egitim_gecildi', { adim: tutor.step + 1, nasil: 'geri_dugmesi' }); else trackLeave('geri_dugmesi'); showMap(levelIndex); });
   $('#endMap').addEventListener('click', () => (testMode ? openEditor() : showMap(levelIndex)));
   $('#lvClose').addEventListener('click', () => $('#level').classList.remove('on'));
   $('#level').addEventListener('click', ev => { if (ev.target.id === 'level') $('#level').classList.remove('on'); });

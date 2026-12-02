@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Balon Durağı derlemesi.
 
-src/head.html + src/core.js + src/ui.js
+src/head.html + src/core.js + src/track.js + src/ui.js
   -> index.html            okunaklı tek dosya (gizli depoda kalır, geliştirme için)
   -> ../balon-oyunu/        yayın deposu: sıkıştırılmış oyun + sw.js + manifest + simgeler + Android kabuğu
 
@@ -17,7 +17,7 @@ NOTICE = '<!-- © 2026 Oğuzhan Çelikli. Tüm hakları saklıdır. Kopyalanmas�
 
 def read(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 
-head, core, ui = read('src/head.html'), read('src/core.js'), read('src/ui.js')
+head, core, ui = read('src/head.html'), read('src/core.js'), read('src/track.js') + read('src/ui.js')
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(head + '<script>\n' + core + ui + '</script>\n</body>\n</html>\n')
 
 # JS: tek bir kapalı fonksiyona sarılır, esbuild bütün adları kısaltır
