@@ -224,7 +224,9 @@ const CAT_LOOKS = {
 };
 const CAT_IMG = {};
 function buildCats() {
+  // 32x32 el yapımı piksel kediler (tools/kediler.py -> src/cats.js); eksik olursa eski 16x16 çizim kullanılır
   for (const key in CAT_LOOKS) {
+    if (typeof CAT_SPRITES !== 'undefined' && CAT_SPRITES[key]) { CAT_IMG[key] = CAT_SPRITES[key].slice(); continue; }
     const look = CAT_LOOKS[key];
     CAT_IMG[key] = [null, CAT_WAVE, CAT_SAD].map(alt => {
       try {
