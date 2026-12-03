@@ -2478,39 +2478,50 @@ function mapCss(used) {
   }
   return out.join('\n');
 }
+let mapRasterGen = 0;
 function rasterizeMap(svg, key) {
   const scroll = $('#mapScroll');
   if (!scroll || typeof Blob === 'undefined' || !window.URL || !URL.createObjectURL) return;
-  let layer = $('#mapRaster');
+  const gen = ++mapRasterGen;
+  const keep = el => el.tagName === 'defs' || (el.classList && el.classList.contains('node')) || el.id === 'marker' || el.id === 'school';
+  const stat = [...svg.children].filter(el => !keep(el));
+  const strip = () => { if (gen !== mapRasterGen) return; stat.forEach(el => el.remove()); svg.classList.add('rastered'); };
+  const old = $('#mapRaster');
+  // resimler aynıysa hazır katman kullanılır: canlı SVG hemen hafifler
+  if (old && mapRasterKey === key) { strip(); return; }
   try {
-    const keep = el => el.tagName === 'defs' || (el.classList && el.classList.contains('node')) || el.id === 'marker' || el.id === 'school';
-    const stat = [...svg.children].filter(el => !keep(el));
-    if (mapRasterKey !== key || !layer) {
-      const body = stat.map(el => el.outerHTML).join(''), defs = [...svg.querySelectorAll(':scope > defs')].map(d => d.outerHTML).join('');
-      const used = new Set();
-      for (const el of stat) for (const e of [el, ...el.querySelectorAll('[class]')]) if (e.classList) e.classList.forEach(c => used.add(c));
-      used.add('part-' + dayPart());
-      const css = '<style><![CDATA[' + mapCss(used).replace(/\]\]>/g, '') + ']]></style>';
-      mapRasterUrls.forEach(u => URL.revokeObjectURL(u));
-      mapRasterUrls = [];
-      if (!layer) { layer = document.createElement('div'); layer.id = 'mapRaster'; layer.setAttribute('aria-hidden', 'true'); layer.style.aspectRatio = MAP_W + ' / ' + MAP_H; scroll.insertBefore(layer, scroll.firstChild); }
-      layer.innerHTML = '';
-      for (let y = 0; y < MAP_H; y += MAP_CHUNK) {
-        const h = Math.min(MAP_CHUNK, MAP_H - y);
-        const doc = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="part-' + dayPart() + '" viewBox="0 ' + y + ' ' + MAP_W + ' ' + h + '" width="' + MAP_W * 2 + '" height="' + h * 2 + '" preserveAspectRatio="none">' + css + defs + body + '</svg>';
-        const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
-        mapRasterUrls.push(url);
-        const img = new Image();
-        img.decoding = 'async'; img.alt = ''; img.draggable = false;
-        img.style.top = (y / MAP_H * 100) + '%'; img.style.height = (h / MAP_H * 100) + '%';
-        img.src = url;
-        layer.appendChild(img);
-      }
-      mapRasterKey = key;
+    const body = stat.map(el => el.outerHTML).join(''), defs = [...svg.querySelectorAll(':scope > defs')].map(d => d.outerHTML).join('');
+    const used = new Set();
+    for (const el of stat) for (const e of [el, ...el.querySelectorAll('[class]')]) if (e.classList) e.classList.forEach(c => used.add(c));
+    used.add('part-' + dayPart());
+    const css = '<style><![CDATA[' + mapCss(used).replace(/\]\]>/g, '') + ']]></style>';
+    const layer = document.createElement('div');
+    layer.id = 'mapRaster'; layer.setAttribute('aria-hidden', 'true'); layer.style.aspectRatio = MAP_W + ' / ' + MAP_H;
+    const urls = [], loads = [];
+    for (let y = 0; y < MAP_H; y += MAP_CHUNK) {
+      const h = Math.min(MAP_CHUNK, MAP_H - y);
+      const doc = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="part-' + dayPart() + '" viewBox="0 ' + y + ' ' + MAP_W + ' ' + h + '" width="' + MAP_W * 2 + '" height="' + h * 2 + '" preserveAspectRatio="none">' + css + defs + body + '</svg>';
+      const url = URL.createObjectURL(new Blob([doc], { type: 'image/svg+xml' }));
+      urls.push(url);
+      const img = new Image();
+      img.alt = ''; img.draggable = false;
+      img.style.top = (y / MAP_H * 100) + '%'; img.style.height = (h / MAP_H * 100) + '%';
+      img.src = url;
+      loads.push(img.decode ? img.decode() : new Promise((ok, no) => { img.onload = ok; img.onerror = no; }));
+      layer.appendChild(img);
     }
-    stat.forEach(el => el.remove());
-    svg.classList.add('rastered');
-  } catch (e) { /* olmazsa tam SVG kalır */ if (layer) layer.remove(); mapRasterKey = ''; }
+    // Yeni resimler hazır olana kadar tam SVG ekranda kalır (yeşil boşluk görünmez); hazır olunca yer değiştirilir.
+    Promise.all(loads).then(() => {
+      if (gen !== mapRasterGen) { urls.forEach(u => URL.revokeObjectURL(u)); return; }
+      const prev = $('#mapRaster');
+      if (prev) prev.remove();
+      mapRasterUrls.forEach(u => URL.revokeObjectURL(u));
+      mapRasterUrls = urls; mapRasterKey = key;
+      scroll.insertBefore(layer, scroll.firstChild);
+      strip();
+    }, () => { urls.forEach(u => URL.revokeObjectURL(u)); });
+    // eski katman bu arada da altta durur ama tam SVG onu zaten örter
+  } catch (e) { /* olmazsa tam SVG kalır */ }
 }
 function renderMap() {
   const svg = $('#mapSvg');
