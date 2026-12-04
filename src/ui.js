@@ -1528,14 +1528,14 @@ async function settle(res, combo) {
     const showy = fin.steps.length || movesLeft > 0;
     if (showy) { skipFinale = false; $('#skipBtn').hidden = false; }
     if (fin.steps.length) {
-      say('Final şovu! Kalan özel taşlar patlıyor', true);
+      say('Final şovu! Özel taşlar patlıyor', true, null, true);   // final boyunca yazı ekranda kalır
       await wait(500);
       let n = combo;
       for (const step of fin.steps) { if (skipFinale) break; n++; await playStep(step, n); }
       if (!skipFinale) await wait(250);
     }
     if (movesLeft > 0 && !skipFinale) {
-      say('Kalan hamleler puana dönüşüyor!', true);
+      say('Kalan hamleler puana dönüşüyor', true, null, true);
       const gap = Math.max(60, Math.min(160, 1800 / movesLeft));
       for (let m = movesLeft - 1; m >= 0 && !skipFinale; m--) {
         $('#moves').textContent = m;

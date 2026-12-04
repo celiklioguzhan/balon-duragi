@@ -714,6 +714,38 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
 @keyframes dbob { to { transform: translateY(-3px); } }
 /* kedi evi üstündeki panele yapışmasın (çatı yukarı taşıyor) */
 #boardWrap > #strip { margin-top: 12px !important; }
+/* final şovunda "Geç" düğmesi dikkat çeksin: yaklaşıp uzaklaşır, parlar */
+#skipBtn:not([hidden]) { animation: skipPulse 0.9s ease-in-out infinite; }
+@keyframes skipPulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.14); filter: brightness(1.18); } }
+/* ---------- taşma / sığmama düzeltmeleri ---------- */
+/* küçük etiketler okunur boyda */
+.combo span, .moves span { font-size: 10px !important; }
+.boss-timer span { font-size: 11px !important; }
+/* pencere başlığı kapatma düğmesinin altına girmesin */
+.card h2 { padding-left: 34px; padding-right: 34px; }
+/* kısa ekranlarda pencere sığmazsa içi kayar, düğmeler kaybolmaz */
+.card { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.card::-webkit-scrollbar { display: none; }
+@media (max-height: 640px) {
+  .card { padding: 16px 14px 18px !important; }
+  .card h2 { font-size: 26px !important; }
+  .big-stars span { font-size: 40px !important; }
+  .end-cat { margin-bottom: 4px; }
+  .end-cat .pix { width: 44px !important; height: 44px !important; }
+  .end-cat b { font-size: 14px !important; }
+  .card .actions { gap: 8px !important; margin-top: 10px !important; }
+  .card .actions .btn { padding-top: 7px !important; padding-bottom: 8px !important; font-size: 18px !important; }
+  .card .actions .btn small { font-size: 11px !important; }
+  .card p { margin-top: 4px !important; margin-bottom: 4px !important; }
+}
+/* dar telefonlarda durak adı iki satıra iner, kırpılmaz */
+@media (max-width: 400px) {
+  .station b { white-space: normal !important; font-size: 15.5px !important; line-height: 1.05 !important;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* dükkân: fiyat düğmesi alta iner, yazıya yer kalır */
+  .shop-row { display: grid !important; grid-template-columns: 52px 1fr; align-items: center; }
+  .shop-row .btn { grid-column: 1 / -1; justify-self: stretch; }
+}
 /* piksel kediler: arkalarına koyu, sert kenarlı gölge (sticker gibi zemine otursunlar) */
 .pix, #houseCat, .kitten { filter: drop-shadow(1.5px 2.5px 0 rgba(28, 16, 60, 0.42)); }
 #endCat, .giant-cat .pix, .cutin .pix { filter: drop-shadow(3px 4px 0 rgba(28, 16, 60, 0.42)); }
@@ -740,7 +772,7 @@ body.tutor #goals, body.tutor #scorebar, body.tutor #movesBox, body.tutor #combo
   .tile, .inner { transition-duration: 0.01s !important; }
   #scoreNum.bump, .sstar.pop, #wheelFab, .fab-rot, .bfly, #coach, .count.dia.pulse, .cutin, .catbtn.pulse, .tile.pick .inner, .cat-run .pix.jump, .b.charged, .cat-run.sleep .pix, #weather, #weather::before, .tw, .dream .glass, .screen.shake, .ember, .lava, .doomie, .sp::after, .rainbow, .tile.born .inner, .tile.hint .inner, .tile.land .inner, .floaty, .fly, #marker .bob, .node.open .n-top, .moves.low, #board.shake, .card, .big-stars span, .medal { animation: none; }
 }
-@media (prefers-reduced-motion: reduce) { .btn.primary::after, .overlay.on, .card, .card .actions .btn, .glyph, .screen.on { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #skipBtn, .btn.primary::after, .overlay.on, .card, .card .actions .btn, .glyph, .screen.on { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -3535,14 +3567,14 @@ async function settle(res, combo) {
     const showy = fin.steps.length || movesLeft > 0;
     if (showy) { skipFinale = false; $('#skipBtn').hidden = false; }
     if (fin.steps.length) {
-      say('Final şovu! Kalan özel taşlar patlıyor', true);
+      say('Final şovu! Özel taşlar patlıyor', true, null, true);   // final boyunca yazı ekranda kalır
       await wait(500);
       let n = combo;
       for (const step of fin.steps) { if (skipFinale) break; n++; await playStep(step, n); }
       if (!skipFinale) await wait(250);
     }
     if (movesLeft > 0 && !skipFinale) {
-      say('Kalan hamleler puana dönüşüyor!', true);
+      say('Kalan hamleler puana dönüşüyor', true, null, true);
       const gap = Math.max(60, Math.min(160, 1800 / movesLeft));
       for (let m = movesLeft - 1; m >= 0 && !skipFinale; m--) {
         $('#moves').textContent = m;
